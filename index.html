@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome to BloomPath | Choose your role</title>
+  <meta name="description" content="Choose Student, Parent, or Teacher to continue to learning activities or secure account sign-in.">
+  <meta name="theme-color" content="#fffbf2">
+
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem("bloompath.settings")) || {};
+      var d = document.documentElement.dataset;
+      if (s.size === "normal" || s.size === "large" || s.size === "xlarge") d.size = s.size;
+      if (s.theme === "default" || s.theme === "contrast") d.theme = s.theme;
+      if (s.font === "default" || s.font === "easy") d.font = s.font;
+      if (s.motion === "normal" || s.motion === "reduce") d.motion = s.motion;
+    } catch (e) {}
+  </script>
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/themes.css">
+
+  <script type="module" src="js/settings.js"></script>
+  <script type="module" src="js/home-page.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="logo" href="index.html">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 21v-9"/>
+            <path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"/>
+            <path d="M12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/>
+          </svg>
+        </span>
+        BloomPath
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="btn secondary" href="pages/settings.html">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="notice" id="file-notice" hidden></p>
+    <p class="who" id="home-who"></p>
+
+    <section class="hero role-hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <p class="hero-kicker">A happy place to learn and grow</p>
+        <h1 id="page-title">Welcome to BloomPath!</h1>
+        <p class="hero-tagline">Choose your path to get started.</p>
+        <p>Students can play at their own pace. Parents and teachers can sign in to support their learners.</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 260 190" width="260" height="190" fill="none" focusable="false">
+          <circle class="art-sun" cx="212" cy="42" r="22"/>
+          <path class="art-ray" d="M212 10v8M212 66v8M180 42h8M236 42h8M190 20l6 6M228 58l6 6M234 20l-6 6M196 58l-6 6" stroke-width="4" stroke-linecap="round"/>
+          <path class="art-rainbow-outer" d="M24 136a74 74 0 0 1 148 0" stroke-width="11" stroke-linecap="round"/>
+          <path class="art-rainbow-mid" d="M40 136a58 58 0 0 1 116 0" stroke-width="11" stroke-linecap="round"/>
+          <path class="art-rainbow-inner" d="M56 136a42 42 0 0 1 84 0" stroke-width="11" stroke-linecap="round"/>
+          <rect class="art-ground" x="14" y="138" width="232" height="38" rx="19"/>
+          <polygon class="art-star-bg" points="42,26 45,34 54,34 47,39 49,47 42,42 35,47 37,39 30,34 39,34"/>
+          <circle class="art-dot" cx="226" cy="114" r="8"/>
+        </svg>
+        <div class="hero-mascot" id="home-mascot"></div>
+      </div>
+    </section>
+
+    <section class="role-selection" aria-labelledby="role-title">
+      <div class="section-head">
+        <h2 id="role-title">Who are you here as?</h2>
+        <p>Choose a card to continue.</p>
+      </div>
+      <ul class="role-grid">
+        <li>
+          <a class="role-card student-role" href="pages/login.html?role=student">
+            <span class="role-icon" aria-hidden="true">🌱</span>
+            <span class="role-name">Student</span>
+            <span class="role-action">Start Learning</span>
+            <span class="role-description">Enter your classroom code and pick your secret picture.</span>
+          </a>
+        </li>
+        <li>
+          <a class="role-card parent-role" href="pages/login.html?role=parent">
+            <span class="role-icon" aria-hidden="true">🏡</span>
+            <span class="role-name">Parent</span>
+            <span class="role-action">Parent Dashboard</span>
+            <span class="role-description">Sign in to View Child's Progress.</span>
+          </a>
+        </li>
+        <li>
+          <a class="role-card teacher-role" href="pages/login.html?role=teacher">
+            <span class="role-icon" aria-hidden="true">📚</span>
+            <span class="role-name">Teacher</span>
+            <span class="role-action">Teacher Dashboard</span>
+            <span class="role-description">Sign in to manage your classroom and support your learners.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="pages/settings.html">Settings</a>
+    </nav>
+    <p>BloomPath is a learning playground made as a college project. It is not a medical or therapy service.</p>
+  </footer>
+
+  <script>
+    if (location.protocol === "file:") {
+      var notice = document.getElementById("file-notice");
+      if (notice) {
+        notice.textContent = "Heads up: You opened this file directly. Please start a local server (such as VS Code Live Server) so activities and profiles load properly.";
+        notice.hidden = false;
+      }
+    }
+  </script>
+</body>
+</html>

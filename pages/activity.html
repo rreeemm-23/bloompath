@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity | BloomPath</title>
+  <meta name="description" content="Play a calm, accessible BloomPath learning activity at your own pace.">
+  <meta name="theme-color" content="#fffbf2">
+
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem("bloompath.settings")) || {};
+      var d = document.documentElement.dataset;
+      if (s.size === "normal" || s.size === "large" || s.size === "xlarge") d.size = s.size;
+      if (s.theme === "default" || s.theme === "contrast") d.theme = s.theme;
+      if (s.font === "default" || s.font === "easy") d.font = s.font;
+      if (s.motion === "normal" || s.motion === "reduce") d.motion = s.motion;
+    } catch (e) {}
+  </script>
+
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/themes.css">
+
+  <script type="module" src="../js/settings.js"></script>
+  <script type="module" src="../js/activity-page.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="logo" href="../index.html">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 21v-9"/>
+            <path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"/>
+            <path d="M12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/>
+          </svg>
+        </span>
+        BloomPath
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="btn secondary" href="../index.html">Home</a>
+        <a class="btn secondary" href="login.html?role=student&amp;logout=1">Log out</a>
+        <a class="btn secondary" href="settings.html">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <a class="back-link" id="back-link" href="activities.html">Back to activities</a>
+    <p class="who" id="who"></p>
+
+    <article id="activity" aria-labelledby="activity-title">
+      <div class="activity-header-bar">
+        <div id="activity-mascot" class="activity-mascot" aria-hidden="true"></div>
+        <div class="activity-header-text">
+          <h1 id="activity-title" tabindex="-1">Loading…</h1>
+          <p class="instruction" id="activity-instruction"></p>
+          <div id="listen-slot"></div>
+        </div>
+      </div>
+
+      <div class="activity-controls" id="activity-controls" aria-label="Activity controls" hidden>
+        <p class="activity-timer" aria-label="Time in this activity">
+          Time in this activity: <span id="activity-time">0:00</span>
+        </p>
+        <button class="btn secondary" id="activity-pause" type="button">Pause activity</button>
+        <button class="btn secondary" id="activity-sound-toggle" type="button" aria-pressed="true">
+          Sound &amp; voice: On
+        </button>
+      </div>
+
+      <section class="activity-paused notice" id="activity-paused" role="status" hidden>
+        <p>Activity paused. Take a break whenever you need.</p>
+        <button class="btn" id="activity-resume" type="button">Resume activity</button>
+      </section>
+
+      <p class="notice" id="load-error" role="alert" hidden></p>
+
+      <section class="panel demo-panel" id="activity-demo" aria-labelledby="demo-title" hidden>
+        <h2 id="demo-title">Watch how it works!</h2>
+        <div class="question-visual" id="demo-visual"></div>
+        <p id="demo-text"></p>
+        <div class="listen-row" id="demo-listen-slot"></div>
+        <div class="stage-actions">
+          <button class="btn" id="demo-start-btn" type="button">Start activity</button>
+        </div>
+      </section>
+
+      <section class="stage" id="stage" aria-label="Activity">
+        <p>Loading activity…</p>
+      </section>
+
+      <section class="summary" id="summary" aria-labelledby="summary-title" hidden>
+        <div class="celebration-dots" aria-hidden="true">
+          <span>★</span><span>●</span><span>★</span><span>●</span><span>★</span>
+        </div>
+        <div class="summary-top">
+          <div id="summary-mascot" aria-hidden="true"></div>
+          <div class="summary-badge" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <polygon points="12 2 15 8.5 22 9.3 17 14 18.4 21 12 17.6 5.6 21 7 14 2 9.3 9 8.5 12 2"/>
+            </svg>
+          </div>
+        </div>
+        <h2 id="summary-title" tabindex="-1">Wonderful! You did it!</h2>
+        <p id="summary-text"></p>
+        <p id="summary-note"></p>
+        <div id="summary-listen-slot"></div>
+        <div class="summary-actions">
+          <a class="btn" id="summary-next" href="activities.html" hidden>Next Activity</a>
+          <button class="btn" id="again" type="button">Play again</button>
+          <a class="btn secondary" id="summary-back" href="activities.html">Pick another game</a>
+        </div>
+      </section>
+    </article>
+
+    <noscript>
+      <p class="notice">BloomPath needs JavaScript to run activities. Please turn JavaScript on in your browser.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="settings.html">Settings</a>
+      <a href="login.html?role=student&amp;logout=1">Log out</a>
+    </nav>
+    <p>BloomPath is a learning playground made as a college project. It is not a medical or therapy service.</p>
+  </footer>
+
+  <script>
+    if (location.protocol === "file:") {
+      var title = document.getElementById("activity-title");
+      var stage = document.getElementById("stage");
+      if (title) title.textContent = "Local server needed";
+      if (stage) {
+        var p = document.createElement("p");
+        p.className = "notice";
+        p.textContent = "Please open BloomPath using a local web server (such as VS Code Live Server), not by double-clicking the HTML file.";
+        stage.replaceChildren(p);
+      }
+    }
+  </script>
+</body>
+</html>

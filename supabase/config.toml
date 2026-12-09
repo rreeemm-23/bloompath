@@ -1,0 +1,8 @@
+[functions.delete-account]
+verify_jwt = true
+
+[functions.create-parent-account]
+verify_jwt = true
+
+[auth.email]
+enable_confirmations = false

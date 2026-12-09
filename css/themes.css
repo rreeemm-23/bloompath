@@ -1,0 +1,187 @@
+/* =====================================================
+   BloomPath accessibility themes
+   settings.js (and the head script) set data-size,
+   data-theme, data-font and data-motion on <html>.
+   ===================================================== */
+
+/* ---------- Text size: only text grows, not spacing ---------- */
+html[data-size="large"]  { --scale: 1.2; }
+html[data-size="xlarge"] { --scale: 1.4; }
+
+/* ---------- Easy-to-read letter style ---------- */
+html[data-font="easy"] {
+  --font: Verdana, "Trebuchet MS", Tahoma, sans-serif;
+}
+html[data-font="easy"] body {
+  letter-spacing: 0.04em;
+  word-spacing: 0.12em;
+  line-height: 1.8;
+}
+
+/* ---------- High contrast ---------- */
+html[data-theme="contrast"] {
+  --bg: #000000;
+  --surface: #000000;
+  --header-bg: #000000;
+  --hero-bg: #000000;
+  --hover-bg: #262626;
+
+  --text: #ffffff;
+  --muted: #ffffff;
+  --link: #ffe600;
+
+  --primary: #ffe600;
+  --primary-hover: #fff04d;
+  --primary-contrast: #000000;
+
+  --border: #ffffff;
+  --border-soft: #ffffff;
+  --focus: #00e5ff;
+
+  --c-academics: #000000;
+  --c-academics-border: #ffffff;
+  --c-recognition: #000000;
+  --c-recognition-border: #ffffff;
+  --c-memory: #000000;
+  --c-memory-border: #ffffff;
+  --c-communication: #000000;
+  --c-communication-border: #ffffff;
+  --c-living: #000000;
+  --c-living-border: #ffffff;
+
+  --good-bg: #000000;
+  --good-border: #ffffff;
+  --gentle-bg: #000000;
+  --gentle-border: #ffffff;
+  --face: #000000;
+}
+html[data-theme="contrast"] body { background-image: none; }
+
+/* Override decorative fills/borders in High Contrast mode */
+html[data-theme="contrast"] .hero,
+html[data-theme="contrast"] .page-banner,
+html[data-theme="contrast"] .mascot-banner,
+html[data-theme="contrast"] .summary,
+html[data-theme="contrast"] .notice,
+html[data-theme="contrast"] .step-count,
+html[data-theme="contrast"] .star-pill,
+html[data-theme="contrast"] .tile-stars,
+html[data-theme="contrast"] .tile,
+html[data-theme="contrast"] .activity-card,
+html[data-theme="contrast"] .activity-type-pill,
+html[data-theme="contrast"] .activity-status,
+html[data-theme="contrast"] .adult-panel,
+html[data-theme="contrast"] .voice-panel,
+html[data-theme="contrast"] .meter-star,
+html[data-theme="contrast"] .profile-card,
+html[data-theme="contrast"] .role-card {
+  background: #000000;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+html[data-theme="contrast"] .hero-kicker,
+html[data-theme="contrast"] .hero-tagline,
+html[data-theme="contrast"] .summary-badge,
+html[data-theme="contrast"] .meter-star.earned,
+html[data-theme="contrast"] .path-dot.done,
+html[data-theme="contrast"] .activity-status.earned {
+  background: #ffe600;
+  color: #000000;
+  border-color: #ffffff;
+}
+html[data-theme="contrast"] .path-dot,
+html[data-theme="contrast"] .path-dot.current {
+  background: #000000;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+html[data-theme="contrast"] .tile .icon {
+  background: #000000;
+  border-color: #ffffff;
+}
+html[data-theme="contrast"] .activity-illustration,
+html[data-theme="contrast"] .page-banner-art,
+html[data-theme="contrast"] .profile-pic,
+html[data-theme="contrast"] .typing-game-card,
+html[data-theme="contrast"] .typing-target-card,
+html[data-theme="contrast"] .typing-buddy,
+html[data-theme="contrast"] .typing-keyboard {
+  background: #000000;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+html[data-theme="contrast"] .typing-bloom-flower { filter: grayscale(1) contrast(1.5); }
+html[data-theme="contrast"] .celebration-dots span { color: #ffe600; }
+
+/* Mascot & hero art High Contrast overrides */
+html[data-theme="contrast"] .art-sun,
+html[data-theme="contrast"] .art-star-bg,
+html[data-theme="contrast"] .bloom-sparkle { fill: #ffe600; stroke: #ffffff; }
+html[data-theme="contrast"] .art-ray,
+html[data-theme="contrast"] .art-rainbow-outer,
+html[data-theme="contrast"] .art-rainbow-mid,
+html[data-theme="contrast"] .art-rainbow-inner { stroke: #ffe600; }
+html[data-theme="contrast"] .art-ground,
+html[data-theme="contrast"] .art-dot,
+html[data-theme="contrast"] .bloom-body,
+html[data-theme="contrast"] .bloom-foot,
+html[data-theme="contrast"] .bloom-ear,
+html[data-theme="contrast"] .bloom-face,
+html[data-theme="contrast"] .bloom-hat,
+html[data-theme="contrast"] .bloom-hat-brim,
+html[data-theme="contrast"] .bloom-hat-leaf { fill: #000000; stroke: #ffffff; }
+html[data-theme="contrast"] .bloom-ear-inner,
+html[data-theme="contrast"] .bloom-cheek,
+html[data-theme="contrast"] .bloom-smile-fill,
+html[data-theme="contrast"] .bloom-flower-petal,
+html[data-theme="contrast"] .bloom-flower-center { fill: #ffe600; stroke: #ffffff; }
+html[data-theme="contrast"] .bloom-eye { fill: #ffffff; stroke: #000000; }
+html[data-theme="contrast"] .bloom-line,
+html[data-theme="contrast"] .bloom-brow,
+html[data-theme="contrast"] .bloom-hat-vein { stroke: #ffffff; }
+
+/* All borders are white in this theme, so mark "correct" with a thicker border too */
+html[data-theme="contrast"] .option.correct,
+html[data-theme="contrast"] .memory-card.matched { border-width: 7px; }
+html[data-theme="contrast"] .profile-card.guest:hover { background: #262626; }
+html[data-theme="contrast"] .classroom-login-panel,
+html[data-theme="contrast"] .demo-panel,
+html[data-theme="contrast"] .classroom-code-panel,
+html[data-theme="contrast"] .overview-student-card,
+html[data-theme="contrast"] .secret-object-card,
+html[data-theme="contrast"] .sequence-preview-card,
+html[data-theme="contrast"] .message-bubble,
+html[data-theme="contrast"] .review-card,
+html[data-theme="contrast"] .notif-item { background: #000000; color: #ffffff; border-color: #ffffff; }
+html[data-theme="contrast"] .secret-object-card:hover { background: #262626; }
+
+/* ---------- Reduced motion: from our setting AND the device setting ---------- */
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion="reduce"] .btn:hover,
+html[data-motion="reduce"] .btn:active,
+html[data-motion="reduce"] .tile:hover,
+html[data-motion="reduce"] .tile:active,
+html[data-motion="reduce"] .activity-card:hover,
+html[data-motion="reduce"] .activity-card:active,
+html[data-motion="reduce"] .option:hover,
+html[data-motion="reduce"] .option:active,
+html[data-motion="reduce"] .memory-card:hover,
+html[data-motion="reduce"] .profile-card:hover,
+html[data-motion="reduce"] .secret-object-card:hover,
+html[data-motion="reduce"] .role-card:hover,
+html[data-motion="reduce"] .path-dot.current { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .btn:hover, .btn:active,
+  .tile:hover, .tile:active,
+  .activity-card:hover, .activity-card:active,
+  .option:hover, .option:active,
+  .memory-card:hover, .profile-card:hover, .secret-object-card:hover, .role-card:hover,
+  .path-dot.current { transform: none; }
+}

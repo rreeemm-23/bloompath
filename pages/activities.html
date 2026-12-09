@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activities | BloomPath</title>
+  <meta name="description" content="Choose a BloomPath game or activity to play.">
+  <meta name="theme-color" content="#fffbf2">
+
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem("bloompath.settings")) || {};
+      var d = document.documentElement.dataset;
+      if (s.size === "normal" || s.size === "large" || s.size === "xlarge") d.size = s.size;
+      if (s.theme === "default" || s.theme === "contrast") d.theme = s.theme;
+      if (s.font === "default" || s.font === "easy") d.font = s.font;
+      if (s.motion === "normal" || s.motion === "reduce") d.motion = s.motion;
+    } catch (e) {}
+  </script>
+
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/themes.css">
+
+  <script type="module" src="../js/settings.js"></script>
+  <script type="module" src="../js/activities-list.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="logo" href="../index.html">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 21v-9"/>
+            <path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"/>
+            <path d="M12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/>
+          </svg>
+        </span>
+        BloomPath
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="btn secondary" href="../index.html">Home</a>
+        <a class="btn secondary" href="login.html?role=student&amp;logout=1">Log out</a>
+        <a class="btn secondary" href="settings.html">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <a class="back-link" id="back-link" href="../index.html">Back to home</a>
+
+    <h1 id="page-title">Activities</h1>
+    <p id="page-intro">Pick a game you would like to play.</p>
+    <p class="who" id="who"></p>
+    <div id="mascot-slot"></div>
+
+    <div id="content">
+      <p>Loading activities…</p>
+    </div>
+
+    <noscript>
+      <p class="notice">BloomPath needs JavaScript to show activities. Please turn JavaScript on in your browser.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="settings.html">Settings</a>
+      <a href="login.html?role=student&amp;logout=1">Log out</a>
+    </nav>
+    <p>BloomPath is a learning playground made as a college project. It is not a medical or therapy service.</p>
+  </footer>
+
+  <script>
+    if (location.protocol === "file:") {
+      var box = document.getElementById("content");
+      if (box) {
+        var p = document.createElement("p");
+        p.className = "notice";
+        p.textContent = "Please open BloomPath using a local web server (such as VS Code Live Server), not by double-clicking the HTML file.";
+        box.replaceChildren(p);
+      }
+    }
+  </script>
+</body>
+</html>

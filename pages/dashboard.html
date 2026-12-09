@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BloomPath Classroom</title>
+  <meta name="description" content="A cheerful classroom for teachers and a colourful learning journey for families.">
+  <meta name="theme-color" content="#fffbf2">
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem("bloompath.settings")) || {};
+      var d = document.documentElement.dataset;
+      if (s.size === "normal" || s.size === "large" || s.size === "xlarge") d.size = s.size;
+      if (s.theme === "default" || s.theme === "contrast") d.theme = s.theme;
+      if (s.font === "default" || s.font === "easy") d.font = s.font;
+      if (s.motion === "normal" || s.motion === "reduce") d.motion = s.motion;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/themes.css">
+  <script type="module" src="../js/settings.js"></script>
+  <script type="module" src="../js/dashboard-page.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="inner">
+      <a class="logo" href="../index.html">BloomPath</a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="btn secondary" href="../index.html">Home</a>
+        <a class="btn secondary" href="login.html?role=student">Student login</a>
+        <a class="btn secondary" href="settings.html">Settings</a>
+        <button class="btn secondary" id="sign-out" type="button" hidden>Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <a class="back-link" href="../index.html">Back to home</a>
+    <h1 id="dashboard-title">BloomPath Classroom</h1>
+    <p id="dashboard-role-intro" class="hint-text"></p>
+    <p id="dashboard-status" class="notice" role="status" aria-live="polite">Checking your sign-in…</p>
+
+    <section id="signed-out" class="panel" hidden>
+      <p>Sign in to visit your classroom or your child's learning journey.</p>
+      <div class="hero-actions">
+        <a class="btn" href="login.html?role=parent">Parent sign in</a>
+        <a class="btn secondary" href="login.html?role=teacher">Teacher sign in</a>
+      </div>
+    </section>
+
+    <div id="adult-app" hidden>
+      <section class="panel" id="notifications-panel" aria-labelledby="notifications-heading" hidden>
+        <div class="section-header-row">
+          <h2 id="notifications-heading">Bloom Buddy's updates <span class="badge-pill" id="notifications-count">0</span></h2>
+          <div class="hero-actions">
+            <button class="btn secondary" id="refresh-notifications-btn" type="button">Refresh updates</button>
+            <button class="btn secondary" id="mark-all-read-btn" type="button">Mark all read</button>
+          </div>
+        </div>
+        <ul class="notifications-list" id="notifications-list"></ul>
+      </section>
+
+      <section class="panel" id="account-panel" aria-labelledby="account-heading">
+        <h2 id="account-heading">Your grown-up account</h2>
+        <p id="account-email"></p>
+        <form id="profile-form">
+          <div class="field">
+            <label for="profile-full-name">Display name</label>
+            <input id="profile-full-name" maxlength="100" required>
+          </div>
+          <button class="btn secondary" type="submit">Save display name</button>
+        </form>
+        <p id="teacher-status" role="status" hidden></p>
+        <details>
+          <summary>Delete account</summary>
+          <p>Student ownership must be transferred before a teacher account can be deleted; learning histories and reviews remain preserved.</p>
+          <label for="delete-account-password">Current password</label>
+          <input id="delete-account-password" type="password" autocomplete="current-password">
+          <button class="btn secondary" id="delete-account" type="button">Permanently delete account</button>
+        </details>
+      </section>
+
+      <section class="panel" id="admin-panel" aria-labelledby="admin-heading" hidden>
+        <h2 id="admin-heading">Administrator Tools &amp; Teacher Applications</h2>
+        <p>Only configured administrators can review teacher applications or recover student ownership.</p>
+        <ul id="teacher-applications"></ul>
+        <h3>Student ownership recovery</h3>
+        <form id="ownership-recovery-form">
+          <div class="field">
+            <label for="recovery-student-id">Student UUID</label>
+            <input id="recovery-student-id" required>
+          </div>
+          <div class="field">
+            <label for="recovery-owner-id">Receiving approved teacher UUID</label>
+            <input id="recovery-owner-id" required>
+          </div>
+          <div class="field">
+            <label for="recovery-reason">Reason for recovery</label>
+            <textarea id="recovery-reason" minlength="10" maxlength="500" required></textarea>
+          </div>
+          <button class="btn secondary" type="submit">Recover student ownership</button>
+        </form>
+      </section>
+
+      <section class="panel classroom-code-panel" id="classroom-code-panel" aria-labelledby="classroom-code-heading" hidden>
+        <h2 id="classroom-code-heading">Classroom Login Code</h2>
+        <p id="classroom-code-status" class="hint-text">Generate a classroom code so students can log in independently on another device.</p>
+        <p class="classroom-code-display" id="classroom-code-display" role="status" aria-live="polite" hidden></p>
+        <div class="hero-actions">
+          <button class="btn" id="rotate-classroom-code-btn" type="button">Generate / Rotate Classroom Code</button>
+        </div>
+      </section>
+
+      <section class="panel" id="classroom-overview-panel" aria-labelledby="overview-heading" hidden>
+        <div class="classroom-welcome">
+          <div>
+            <p class="classroom-kicker">Welcome to your learning garden</p>
+            <h2 id="overview-heading">Our Classroom <span class="badge-pill" id="capacity-badge">0 / 6 desks</span></h2>
+            <p>Choose a desk to visit a learner's profile, or welcome someone new into an empty seat.</p>
+          </div>
+          <div class="classroom-buddy" id="classroom-buddy" aria-label="Bloom Buddy welcomes the class"></div>
+        </div>
+        <div class="classroom-overview-grid" id="classroom-overview-grid"></div>
+        <div id="classroom-overflow-note" class="hint-text" hidden></div>
+      </section>
+
+      <section class="panel archived-students-panel" id="archived-students-panel" hidden>
+        <h2>Previously in our classroom</h2>
+        <p>Archived learners' progress and reviews are kept safe.</p>
+        <div id="archived-students-list"></div>
+      </section>
+
+      <section class="panel" id="student-create-panel" aria-labelledby="create-student-heading" hidden>
+        <h2 id="create-student-heading">Welcome a Learner</h2>
+        <p class="hint-text" id="create-student-capacity-note">Add up to six learners to your classroom.</p>
+        <form id="create-student-form">
+          <div class="field">
+            <label for="student-name">Student name or nickname</label>
+            <input id="student-name" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="student-avatar">Character avatar</label>
+            <select id="student-avatar" required></select>
+          </div>
+          <div class="field">
+            <label for="student-secret-object">Assigned secret picture</label>
+            <select id="student-secret-object" required></select>
+          </div>
+          <div class="field">
+            <label for="student-difficulty">Starting difficulty level</label>
+            <select id="student-difficulty">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+          <button class="btn" id="create-student-btn" type="submit">Add student to classroom</button>
+        </form>
+      </section>
+
+      <section class="panel" id="students-section" aria-labelledby="students-heading">
+        <h2 id="students-heading">Your child's learning journey</h2>
+        <div id="students-list" class="dashboard-students-list"><p>Loading your child's progress…</p></div>
+      </section>
+
+      <dialog class="student-profile-dialog" id="student-profile-dialog" aria-labelledby="student-profile-dialog-title">
+        <div class="student-profile-dialog-header">
+          <h2 id="student-profile-dialog-title">Learner's profile</h2>
+          <button class="btn secondary" id="close-student-profile" type="button">Back to classroom</button>
+        </div>
+        <div id="student-profile-content"></div>
+      </dialog>
+
+      <p id="dashboard-message" class="feedback" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../index.html">Home</a>
+      <a href="login.html?role=student">Student login</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+    <p>BloomPath is a learning playground made as a college project. It is not a medical or therapy service.</p>
+  </footer>
+</body>
+</html>

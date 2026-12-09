@@ -1,0 +1,540 @@
+.login-page {
+  --login-ink: #263d5a;
+  --login-blue: #428ce1;
+  --login-purple: #8456c5;
+  --login-coral: #e46c64;
+  min-height: 100vh;
+  color: var(--login-ink);
+  background-color: #b6e8df;
+  background-image:
+    radial-gradient(ellipse at 12% 18%, rgba(255, 246, 191, 0.9) 0 7%, transparent 28%),
+    radial-gradient(ellipse at 90% 15%, rgba(229, 207, 255, 0.9) 0 8%, transparent 29%),
+    radial-gradient(ellipse at 50% 95%, rgba(255, 206, 177, 0.88) 0 12%, transparent 40%),
+    linear-gradient(135deg, #a9e3d8 0%, #d7efff 48%, #f8ddf5 100%);
+  background-attachment: fixed;
+}
+.login-header {
+  background: rgba(255, 255, 255, 0.45);
+  border: 0;
+  backdrop-filter: blur(12px);
+}
+.login-header .inner { max-width: 76rem; }
+.login-header .logo {
+  color: #23465d;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.login-main {
+  position: relative;
+  max-width: 76rem;
+  padding: clamp(1.2rem, 3vw, 2.5rem) 1rem 3rem;
+}
+.login-back-link {
+  display: inline-flex;
+  margin-bottom: 0.5rem;
+  padding: 0.4rem 1rem;
+  color: #274c66;
+  background: rgba(255, 255, 255, 0.68);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.login-title {
+  margin: 0 0 1.5rem;
+  color: #294d6a;
+  text-align: center;
+  font-size: clamp(2.2rem, 5vw, 3.65rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.72);
+}
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.25rem);
+}
+.login-illustration { position: relative; min-width: 0; }
+.login-illustration::before,
+.login-illustration::after {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  background: #ffcd68;
+  border: 3px solid #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  pointer-events: none;
+}
+.login-illustration::before { content: ""; top: -0.65rem; right: 0.2rem; }
+.login-illustration::after { content: ""; bottom: 1.2rem; left: -0.65rem; background: #f28aa6; }
+.login-role-art {
+  position: absolute;
+  z-index: 2;
+  top: -0.55rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: #7455ae;
+  background: #fff5c9;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 0 rgba(79, 103, 134, 0.18);
+}
+.login-role-art svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.role-art-student { color: #df8c37; }
+.role-art-parent,
+.role-art-teacher { display: none; }
+html[data-login-role="parent"] .role-art-student,
+html[data-login-role="teacher"] .role-art-student { display: none; }
+html[data-login-role="parent"] .role-art-parent { display: block; color: #4a9d77; }
+html[data-login-role="teacher"] .role-art-teacher { display: block; color: #5972c3; }
+.login-illustration .mascot-banner {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 100%;
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 1.8rem);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.72);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 2.1rem;
+  box-shadow: 0 1rem 2.5rem rgba(51, 82, 122, 0.14);
+}
+.login-illustration .mascot-avatar {
+  display: grid;
+  place-items: center;
+  width: clamp(10rem, 20vw, 15rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  background:
+    radial-gradient(circle at 30% 25%, #fff8d5 0 8%, transparent 9%),
+    linear-gradient(145deg, #ffe995, #ffc8a7 54%, #e8caff);
+  border: 5px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0.55rem 0 #cfb7eb;
+}
+.login-illustration .mascot-avatar svg {
+  width: 78%;
+  height: auto;
+  filter: drop-shadow(0 0.3rem 0.15rem rgba(59, 83, 87, 0.12));
+}
+.login-illustration .mascot-bubble {
+  justify-content: center;
+  flex: auto;
+  width: 100%;
+  padding: 0.35rem 0.5rem 0;
+  text-align: center;
+  background: transparent;
+  border: 0;
+}
+.login-illustration .mascot-message {
+  margin: 0;
+  color: #294d6a;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 900;
+}
+.login-card {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.9);
+  border: 4px solid rgba(255, 255, 255, 0.95);
+  border-radius: 2rem;
+  box-shadow: 0 1rem 2.8rem rgba(51, 82, 122, 0.18);
+  backdrop-filter: blur(16px);
+}
+.student-panel {
+  background:
+    radial-gradient(circle at 95% 3%, rgba(255, 222, 121, 0.5), transparent 16rem),
+    rgba(255, 255, 255, 0.91);
+}
+.login-card-title {
+  margin: 0 0 1.1rem;
+  color: #375b8e;
+  text-align: center;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  font-weight: 900;
+}
+.adult-login-card {
+  max-width: 35rem;
+  width: 100%;
+  justify-self: center;
+  padding: clamp(1.5rem, 4vw, 2.6rem);
+  background:
+    radial-gradient(circle at 95% 2%, rgba(255, 226, 130, 0.6), transparent 13rem),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(247, 241, 255, 0.93));
+}
+.adult-login-card .login-card-title {
+  margin-bottom: 1.5rem;
+  color: #563a8a;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+.adult-auth-form { display: grid; gap: 1.05rem; }
+.login-field { margin: 0; }
+.login-field label {
+  margin: 0 0 0.4rem;
+  color: #344f70;
+  font-size: 1rem;
+  font-weight: 900;
+}
+.login-field input,
+.recovery-card input {
+  width: 100%;
+  max-width: none;
+  min-height: 3.7rem;
+  padding: 0.75rem 1rem;
+  color: #263d5a;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #c5b7e9;
+  border-radius: 1rem;
+  box-shadow: inset 0 2px 4px rgba(40, 50, 90, 0.06);
+  font: inherit;
+  font-size: 1.05em;
+}
+.login-field input:focus,
+.recovery-card input:focus {
+  border-color: #7956bd;
+  outline: 4px solid rgba(121, 86, 189, 0.18);
+}
+.login-field input::placeholder { color: #63758c; opacity: 1; }
+.login-auth-actions { display: grid; gap: 0.7rem; margin-top: 0.35rem; }
+.login-auth-actions .btn {
+  width: 100%;
+  min-height: 3.55rem;
+  border-radius: 1.15rem;
+  font-size: 1.08em;
+  font-weight: 900;
+}
+.login-auth-actions .login-continue {
+  color: #fff;
+  background: linear-gradient(110deg, #3e89dc, #7061d3);
+  border-color: #445eb0;
+  box-shadow: 0 5px 0 #484d91;
+}
+.login-auth-actions .login-continue:hover { background: linear-gradient(110deg, #3276c2, #5e4fc2); }
+.login-signup {
+  color: #4a347c !important;
+  background: #f0e9ff !important;
+  border-color: #8d73c7 !important;
+  box-shadow: 0 4px 0 #b9a8df;
+}
+.login-signup:hover { background: #e6dcff !important; }
+.login-feedback,
+.login-session-message {
+  margin: 0.85rem 0 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.85rem;
+}
+.login-feedback:empty,
+.login-session-message:empty { display: none; }
+.recovery-card {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid #c5b7e9;
+  border-radius: 1rem;
+}
+.recovery-card h3 { margin: 0; color: #563a8a; }
+.recovery-card .btn { width: 100%; }
+.classroom-code-form { display: grid; gap: 0.8rem; }
+.classroom-code-input {
+  width: 100%;
+  min-height: 4.2rem;
+  padding: 0.55rem 0.8rem;
+  color: #325585;
+  background: #fff;
+  border: 4px solid #88b9ed;
+  border-radius: 1.15rem;
+  box-shadow: inset 0 2px 5px rgba(37, 83, 126, 0.08), 0 4px 0 #bedaff;
+  font: inherit;
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.classroom-code-input::placeholder {
+  color: #71859c;
+  font-size: 0.65em;
+  letter-spacing: 0.02em;
+  opacity: 1;
+}
+.classroom-code-input:disabled { opacity: 0.82; }
+.keypad-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin-top: 0.25rem;
+}
+.keypad-caption {
+  color: #4d6580;
+  font-size: 0.92em;
+  font-weight: 900;
+}
+.keypad-mode-button {
+  min-height: 2.8rem;
+  padding: 0.35rem 0.9rem;
+  color: #4f398d;
+  background: #efe7ff;
+  border: 2px solid #a48ad6;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.15s;
+}
+.keypad-mode-button:hover { transform: translateY(-2px); background: #e4d8ff; }
+.keypad-mode-button:disabled { cursor: not-allowed; opacity: 0.65; }
+.classroom-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.45rem, 1.4vw, 0.75rem);
+  width: min(100%, 24rem);
+  margin-inline: auto;
+  padding: 0.8rem;
+  background: linear-gradient(145deg, #e8f4ff, #f8edff);
+  border: 3px solid #b8d5f6;
+  border-radius: 1.5rem;
+  box-shadow: 0 5px 0 #c4b8e5;
+}
+.login-keypad-key {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: clamp(3.2rem, 7vw, 4rem);
+  padding: 0.35rem;
+  color: #34547d;
+  background: linear-gradient(155deg, #fff, #edf5ff);
+  border: 2px solid #aac8ed;
+  border-bottom-width: 5px;
+  border-radius: 1rem;
+  font: inherit;
+  font-size: clamp(1.25rem, 4vw, 1.65rem);
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s, background-color 0.12s, box-shadow 0.12s;
+}
+.login-keypad-key:hover { transform: translateY(-2px); background: #fff2bd; }
+.login-keypad-key:active { transform: translateY(2px); border-bottom-width: 2px; }
+.login-keypad-key:disabled { cursor: not-allowed; opacity: 0.58; transform: none; }
+.login-keypad-key.keypad-action {
+  color: #6a4d9d;
+  background: linear-gradient(150deg, #f1e8ff, #e5dcff);
+  border-color: #ad97d7;
+}
+.keypad-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: min(100%, 24rem);
+  margin: 0 auto;
+}
+.keypad-actions .login-keypad-key {
+  min-height: 2.7rem;
+  display: flex;
+  gap: 0.55rem;
+  font-size: 0.9em;
+}
+.keypad-actions .login-keypad-key svg { width: 1.25rem; height: 1.25rem; }
+.login-keypad-key svg {
+  width: 1.65rem;
+  height: 1.65rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.classroom-letter-pad {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 28rem);
+}
+.classroom-letter-pad .login-keypad-key { min-height: 3.1rem; font-size: 1.2rem; }
+.login-continue {
+  width: 100%;
+  min-height: 3.6rem;
+  margin-top: 0.4rem;
+  color: #fff;
+  background: linear-gradient(105deg, #17a887, #3b91d2);
+  border-color: #15785f;
+  border-radius: 1.2rem;
+  box-shadow: 0 5px 0 #18765f;
+  font-size: 1.12em;
+  font-weight: 900;
+}
+.login-continue:hover { background: linear-gradient(105deg, #118f72, #2e7fbf); }
+.login-continue:disabled { box-shadow: none; }
+.login-step-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.2rem;
+}
+.login-step-heading h2 {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: #375b8e;
+  font-size: 1.2em;
+}
+.login-step-number {
+  display: grid;
+  flex: 0 0 2.35rem;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  color: #fff;
+  background: linear-gradient(145deg, #ffae67, #ef6f83);
+  border: 2px solid #d95f67;
+  border-radius: 50%;
+  font-size: 1.05em;
+  font-weight: 900;
+}
+.login-change-button { min-height: 2.7rem; padding: 0.35rem 0.8rem; font-size: 0.85em; }
+.profile-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+}
+.profile-card {
+  min-height: 9.2rem;
+  padding: 0.75rem 0.45rem;
+  background: linear-gradient(150deg, #fff, #e9f8ff);
+  border-color: #95c7ea;
+  border-radius: 1.3rem;
+}
+.profile-card[aria-current="true"] {
+  background: linear-gradient(145deg, #fff4bd, #ffe0d1);
+  border-color: #ef8a55;
+  box-shadow: 0 0 0 3px rgba(255, 163, 86, 0.22);
+}
+.profile-pic { width: 4.2rem; height: 4.2rem; }
+.profile-pick-label { color: #56718c; font-size: 0.8em; }
+.selected-student-prompt {
+  margin: 0.6rem 0 0;
+  color: #4c6782;
+  font-size: 1.05em;
+  font-weight: 800;
+  text-align: center;
+}
+.secret-object-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: 0.65rem;
+  margin: 0.75rem 0;
+}
+.secret-object-card {
+  min-height: 7.3rem;
+  padding: 0.65rem 0.4rem;
+  background: linear-gradient(150deg, #fff, #f2eaff);
+  border-color: #b59cde;
+  border-radius: 1.2rem;
+  font-size: 0.92em;
+}
+.secret-object-card.is-selected {
+  background: linear-gradient(145deg, #fff2b5, #ffd8cf);
+  border-color: #e78154;
+  box-shadow: 0 0 0 3px rgba(255, 163, 86, 0.22);
+  transform: translateY(-2px);
+}
+.secret-object-selected {
+  display: none;
+  color: #8b3c23;
+  font-size: 0.75em;
+  font-weight: 900;
+}
+.secret-object-card.is-selected .secret-object-selected { display: block; }
+.login-change-student {
+  display: block;
+  min-height: 2.8rem;
+  margin: 0.6rem auto 0;
+  padding: 0.35rem 0.8rem;
+  color: #435d7c;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.login-nav,
+.login-footer { display: none; }
+
+html[data-login-role="parent"] .login-nav,
+html[data-login-role="teacher"] .login-nav,
+html[data-login-role="parent"] .login-back-link,
+html[data-login-role="teacher"] .login-back-link,
+html[data-login-role="parent"] .login-footer,
+html[data-login-role="teacher"] .login-footer { display: none; }
+html[data-login-role="teacher"] #student-panel { display: none !important; }
+html[data-login-role="parent"] #adult-register { display: none !important; }
+html[data-login-role="parent"] #adult-panel .login-auth-actions { grid-template-columns: 1fr; }
+html[data-theme="contrast"] .login-page,
+html[data-theme="contrast"] .login-card,
+html[data-theme="contrast"] .login-illustration .mascot-banner,
+html[data-theme="contrast"] .classroom-keypad,
+html[data-theme="contrast"] .login-keypad-key,
+html[data-theme="contrast"] .login-field input,
+html[data-theme="contrast"] .recovery-card input {
+  color: #fff;
+  background: #000;
+  border-color: #fff;
+}
+html[data-theme="contrast"] .login-title,
+html[data-theme="contrast"] .login-card-title,
+html[data-theme="contrast"] .login-illustration .mascot-message,
+html[data-theme="contrast"] .login-step-heading h2,
+html[data-theme="contrast"] .login-field label,
+html[data-theme="contrast"] .keypad-caption,
+html[data-theme="contrast"] .profile-pick-label,
+html[data-theme="contrast"] .selected-student-prompt { color: #fff; }
+html[data-theme="contrast"] .login-continue,
+html[data-theme="contrast"] .login-signup,
+html[data-theme="contrast"] .keypad-mode-button { color: #000 !important; background: #ff0 !important; border-color: #fff !important; }
+html[data-theme="contrast"] .login-role-art { color: #fff; background: #000; border-color: #fff; }
+
+@media (max-width: 850px) {
+  .login-layout { grid-template-columns: minmax(0, 1fr); max-width: 42rem; margin-inline: auto; }
+  .login-illustration .mascot-banner {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+  }
+  .login-illustration .mascot-avatar {
+    flex: 0 0 6.5rem;
+    width: 6.5rem;
+    border-width: 3px;
+    box-shadow: 0 3px 0 #cfb7eb;
+  }
+  .login-illustration .mascot-bubble { width: auto; flex: 1 1 10rem; padding: 0; text-align: left; }
+  .login-illustration .mascot-message { font-size: 1.05em; }
+}
+@media (max-width: 520px) {
+  .login-header .inner { padding-inline: 0.8rem; }
+  .login-main { padding: 1rem 0.75rem 1.5rem; }
+  .login-title { margin-bottom: 0.8rem; font-size: 2rem; }
+  .login-card { padding: 0.95rem; border-width: 3px; border-radius: 1.45rem; }
+  .login-illustration .mascot-banner { padding: 0.55rem 0.7rem; border-radius: 1.3rem; }
+  .login-illustration .mascot-avatar { flex-basis: 5.2rem; width: 5.2rem; }
+  .classroom-code-input { min-height: 3.65rem; letter-spacing: 0.12em; }
+  .classroom-keypad { gap: 0.42rem; padding: 0.55rem; border-radius: 1.2rem; }
+  .login-keypad-key { min-height: 3.25rem; border-radius: 0.8rem; }
+  .classroom-letter-pad .login-keypad-key { min-height: 2.8rem; }
+  .secret-object-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .secret-object-card { min-height: 6.5rem; }
+  .login-step-heading { gap: 0.4rem; }
+  .login-step-heading h2 { flex-basis: 9rem; font-size: 1.05em; }
+}

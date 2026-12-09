@@ -1,0 +1,153 @@
+/* =====================================================
+   BloomPath base styles
+   Palette: warm cream, cheerful teal, sky blue, sunshine
+   yellow, lavender, mint, and coral.
+   ===================================================== */
+
+:root {
+  --scale: 1; /* changed by the text size setting */
+  --font: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+
+  /* Backgrounds */
+  --bg: #fffbf2;          /* warm sunny cream */
+  --bg-accent-1: rgba(124, 200, 255, 0.14);
+  --bg-accent-2: rgba(255, 210, 63, 0.14);
+  --bg-accent-3: rgba(197, 163, 255, 0.12);
+  --surface: #ffffff;     /* crisp card surface */
+  --header-bg: #dff5f2;   /* cheerful mint-teal */
+  --hero-bg: linear-gradient(135deg, #dff3ff 0%, #fff4cc 100%);
+  --hover-bg: #eef9f7;
+
+  /* Text and links (high contrast against light backgrounds) */
+  --text: #1d2d35;
+  --muted: #425963;
+  --link: #0b6b6b;
+
+  /* Primary buttons (vibrant teal, dark enough for white text) */
+  --primary: #0d7a72;
+  --primary-hover: #095e58;
+  --primary-contrast: #ffffff;
+
+  /* Borders and focus */
+  --border: #4a7874;
+  --border-soft: #bfe2dd;
+  --focus: #a13d00;
+
+  /* Category colours (dark text on every card stays easy to read) */
+  --c-academics: #d6efff;          /* sky blue */
+  --c-academics-border: #3898e0;
+  --c-recognition: #ccf5ec;        /* mint / teal */
+  --c-recognition-border: #18a38d;
+  --c-memory: #fff0b3;             /* sunshine yellow */
+  --c-memory-border: #d49600;
+  --c-communication: #eadcff;      /* lavender */
+  --c-communication-border: #845ec2;
+  --c-living: #ffdcd4;             /* coral */
+  --c-living-border: #df5e50;
+
+  /* Feedback boxes */
+  --good-bg: #d9f7e8;
+  --good-border: #197a56;
+  --gentle-bg: #fff0cc;
+  --gentle-border: #b86e00;
+
+  --face: #ffe799; /* friendly warm yellow face fill */
+
+  --radius: 1.25rem;
+  --target: 3rem; /* minimum touch target size (48px) */
+}
+
+/* ---------- Reset and basics ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* The root size stays at the browser default, so spacing never changes
+   when the text size setting changes. Only text uses --scale. */
+html { font-size: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font);
+  font-size: calc(1.125rem * var(--scale));
+  line-height: 1.6;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 8% 12%, var(--bg-accent-1) 0 11rem, transparent 11.5rem),
+    radial-gradient(circle at 92% 18%, var(--bg-accent-2) 0 10rem, transparent 10.5rem),
+    radial-gradient(circle at 85% 82%, var(--bg-accent-3) 0 12rem, transparent 12.5rem);
+  background-attachment: fixed;
+}
+
+h1, h2, h3 { line-height: 1.25; }
+h1 { font-size: 2em;    margin: 0 0 0.75rem; }
+h2 { font-size: 1.45em; margin: 0 0 0.75rem; }
+h3 { font-size: 1.2em;  margin: 1.5rem 0 0.5rem; }
+p  { margin: 0 0 1rem; max-width: 60ch; }
+
+a { color: var(--link); text-underline-offset: 0.2em; }
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.activity-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+}
+.activity-controls .btn { min-height: var(--target); }
+.activity-timer {
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.activity-paused {
+  display: grid;
+  justify-items: start;
+  gap: 0.65rem;
+}
+.activity-paused p { margin: 0; }
+
+/* The hidden attribute must always win */
+[hidden] { display: none !important; }
+
+/* ---------- Keyboard focus: always visible ---------- */
+:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+/* Headings that we focus with JavaScript do not need a ring */
+h1:focus, h2:focus, h3:focus { outline: none; }
+
+/* ---------- Skip link ---------- */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  background: var(--primary);
+  color: var(--primary-contrast);
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  z-index: 10;
+}
+.skip-link:focus { top: 0.5rem; }
+
+/* ---------- Screen-reader-only text ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

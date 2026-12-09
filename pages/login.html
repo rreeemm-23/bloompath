@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-login-role="student">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BloomPath Login</title>
+  <meta name="description" content="A colorful and child-friendly way to sign in to BloomPath.">
+  <meta name="theme-color" content="#a9e3d8">
+  <script>
+    const requestedRole = new URLSearchParams(location.search).get("role");
+    document.documentElement.dataset.loginRole =
+      requestedRole === "parent" || requestedRole === "teacher" ? requestedRole : "student";
+    try {
+      var s = JSON.parse(localStorage.getItem("bloompath.settings")) || {};
+      var d = document.documentElement.dataset;
+      if (s.size === "normal" || s.size === "large" || s.size === "xlarge") d.size = s.size;
+      if (s.theme === "default" || s.theme === "contrast") d.theme = s.theme;
+      if (s.font === "default" || s.font === "easy") d.font = s.font;
+      if (s.motion === "normal" || s.motion === "reduce") d.motion = s.motion;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/login.css">
+  <script type="module" src="../js/settings.js"></script>
+  <script type="module" src="../js/login-page.js"></script>
+</head>
+<body class="login-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header login-header">
+    <div class="inner">
+      <a class="logo" href="../index.html">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 21v-9"/>
+            <path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"/>
+            <path d="M12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/>
+          </svg>
+        </span>
+        BloomPath
+      </a>
+      <nav class="site-nav login-nav" aria-label="Main">
+        <a class="btn secondary" href="../index.html">Home</a>
+        <a class="btn secondary" href="settings.html">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="login-main">
+    <a class="back-link login-back-link" href="../index.html">Back to role selection</a>
+    <p class="feedback login-session-message" id="student-session-message" role="status" aria-live="polite"></p>
+    <h1 class="login-title" id="login-title">Student Login</h1>
+
+    <div class="login-layout">
+      <div class="login-illustration">
+        <div id="login-mascot-slot"></div>
+        <div class="login-role-art" aria-hidden="true">
+          <svg class="role-art-student" viewBox="0 0 48 48">
+            <path d="M24 7c5 0 7 6 4 10-3-1-5-4-4-10Zm17 14c-1 5-7 6-10 2 2-3 5-4 10-2ZM33 39c-5 1-8-4-5-8 3 1 5 4 5 8ZM9 31c1-5 7-6 10-2-2 3-5 4-10 2Zm6-18c5-1 8 4 5 8-3-1-5-4-5-8Z"/>
+            <circle cx="24" cy="24" r="5"/>
+          </svg>
+          <svg class="role-art-parent" viewBox="0 0 48 48">
+            <path d="m6 22 18-15 18 15v20H6V22Z"/>
+            <path d="M20 42V28h8v14M14 24h6v6h-6zM29 24h6v6h-6z"/>
+            <path d="M24 20s-5-3-5-6a3 3 0 0 1 5-2 3 3 0 0 1 5 2c0 3-5 6-5 6Z"/>
+          </svg>
+          <svg class="role-art-teacher" viewBox="0 0 48 48">
+            <path d="M5 10c8-3 14-1 19 3 5-4 11-6 19-3v28c-8-3-14-1-19 3-5-4-11-6-19-3V10Z"/>
+            <path d="M24 13v28M10 17c4-1 7 0 10 2M10 24c4-1 7 0 10 2M28 19c3-2 6-3 10-2M28 26c3-2 6-3 10-2"/>
+          </svg>
+        </div>
+      </div>
+
+      <section class="panel classroom-login-panel login-card student-panel" id="student-panel" aria-labelledby="student-title">
+        <h2 class="login-card-title" id="student-title">Let's find your classroom!</h2>
+        <div id="classroom-step" class="login-flow-step">
+          <form id="classroom-code-form" class="classroom-code-form" novalidate>
+            <label class="sr-only" for="classroom-code">Classroom code</label>
+            <input
+              class="classroom-code-input"
+              id="classroom-code"
+              name="classroomCode"
+              type="text"
+              maxlength="10"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              inputmode="text"
+              placeholder="Tap the keys below"
+              aria-describedby="classroom-code-hint"
+            >
+            <span class="sr-only" id="classroom-code-hint">Use the number keys or ABC keys to enter your classroom code.</span>
+
+            <div class="keypad-toolbar">
+              <span class="keypad-caption" id="keypad-caption">Number keys</span>
+              <button class="keypad-mode-button" id="classroom-mode-toggle" type="button" aria-controls="classroom-number-pad classroom-letter-pad">
+                ABC letters
+              </button>
+            </div>
+
+            <div class="classroom-keypad" id="classroom-number-pad" role="group" aria-label="Number keypad">
+              <button class="login-keypad-key" type="button" data-code-key="2">2</button>
+              <button class="login-keypad-key" type="button" data-code-key="3">3</button>
+              <button class="login-keypad-key" type="button" data-code-key="4">4</button>
+              <button class="login-keypad-key" type="button" data-code-key="5">5</button>
+              <button class="login-keypad-key" type="button" data-code-key="6">6</button>
+              <button class="login-keypad-key" type="button" data-code-key="7">7</button>
+              <button class="login-keypad-key" type="button" data-code-key="8">8</button>
+              <button class="login-keypad-key" type="button" data-code-key="9">9</button>
+            </div>
+
+            <div class="classroom-keypad classroom-letter-pad" id="classroom-letter-pad" role="group" aria-label="Letter keypad" hidden></div>
+            <div class="keypad-actions">
+              <button class="login-keypad-key keypad-action" id="classroom-backspace" type="button" aria-label="Delete last character">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H21V19H9L3 12L9 5Z"/><path d="M12 9L18 15M18 9L12 15"/></svg>
+                <span>Delete</span>
+              </button>
+              <button class="login-keypad-key keypad-action keypad-clear" id="classroom-clear" type="button" aria-label="Clear classroom code">
+                <span>Clear</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20M10 11V17M14 11V17M6 7L7 20H17L18 7M9 7V4H15V7"/></svg>
+              </button>
+            </div>
+            <button class="btn login-continue" id="find-classroom-btn" type="submit" disabled>Continue</button>
+          </form>
+        </div>
+
+        <section class="login-flow-step" id="roster-step" aria-labelledby="roster-heading" hidden>
+          <div class="login-step-heading">
+            <span class="login-step-number" aria-hidden="true">2</span>
+            <h2 id="roster-heading" tabindex="-1">Tap your character</h2>
+            <button class="btn secondary login-change-button" id="change-classroom-btn" type="button">Change code</button>
+          </div>
+          <ul class="profile-grid" id="roster-list"></ul>
+        </section>
+
+        <section class="login-flow-step" id="secret-object-step" aria-labelledby="secret-heading" hidden>
+          <div class="login-step-heading">
+            <span class="login-step-number" aria-hidden="true">3</span>
+            <h2 id="secret-heading" tabindex="-1">Choose your secret picture</h2>
+          </div>
+          <p class="selected-student-prompt" id="selected-student-prompt"></p>
+          <div class="secret-object-grid" id="secret-object-grid"></div>
+          <button class="btn login-continue" id="continue-student-btn" type="button" disabled>Continue</button>
+          <button class="login-change-student" id="change-student-btn" type="button">Choose a different character</button>
+        </section>
+
+        <p class="feedback login-feedback" id="student-login-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel adult-panel login-card adult-login-card" id="adult-panel" aria-labelledby="adult-title" hidden>
+        <h2 class="login-card-title" id="adult-title">Sign in</h2>
+        <form id="adult-auth-form" class="adult-auth-form">
+          <div class="field login-field">
+            <label for="adult-email">Username (email)</label>
+            <input id="adult-email" name="username" type="email" autocomplete="username" placeholder="you@example.com" required>
+          </div>
+          <div class="field login-field">
+            <label for="adult-password">Password</label>
+            <input id="adult-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="login-auth-actions">
+            <button class="btn login-continue" id="adult-login" type="submit">Sign in</button>
+            <button class="btn login-signup" id="adult-register" type="button">Sign up</button>
+          </div>
+        </form>
+        <p class="feedback login-feedback" id="auth-message" role="status" aria-live="polite"></p>
+        <section class="recovery-card" id="password-recovery" aria-labelledby="recovery-title" hidden>
+          <h3 id="recovery-title">Choose a new password</h3>
+          <label for="adult-new-password">New password</label>
+          <input id="adult-new-password" type="password" autocomplete="new-password">
+          <button class="btn login-continue" id="adult-save-password" type="button">Save password</button>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer login-footer">
+    <p>BloomPath is a learning playground. It is not a medical or therapy service.</p>
+  </footer>
+</body>
+</html>
