@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity | BloomPath</title>
+  <meta name="description" content="Play a calm, accessible BloomPath learning activity at your own pace.">
+  <meta name="theme-color" content="#fffbf2">
+
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem("bloompath.settings")) || {};
+      var d = document.documentElement.dataset;
+      if (s.size === "normal" || s.size === "large" || s.size === "xlarge") d.size = s.size;
+      if (s.theme === "default" || s.theme === "contrast") d.theme = s.theme;
+      if (s.font === "default" || s.font === "easy") d.font = s.font;
+      if (s.motion === "normal" || s.motion === "reduce") d.motion = s.motion;
+    } catch (e) {}
+  </script>
+
+
+  <script type="module" crossorigin src="/assets/activity-D-xa8dtg.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/mascot-DW1Y366a.js">
+  <link rel="modulepreload" crossorigin href="/assets/students-CT31QT-N.js">
+  <link rel="modulepreload" crossorigin href="/assets/progress-BXsQzytI.js">
+  <link rel="modulepreload" crossorigin href="/assets/screen-time-BEIKwu3g.js">
+  <link rel="modulepreload" crossorigin href="/assets/bloom-buddy-U4BrmaDA.js">
+  <link rel="stylesheet" crossorigin href="/assets/mascot-EuPmxYGg.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="logo" href="../index.html">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 21v-9"/>
+            <path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"/>
+            <path d="M12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/>
+          </svg>
+        </span>
+        BloomPath
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="btn secondary" href="../index.html">Home</a>
+        <a class="btn secondary" href="login.html?role=student&amp;logout=1">Log out</a>
+        <a class="btn secondary" href="settings.html">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <a class="back-link student-nav-btn" id="back-link" href="activities.html">← Back</a>
+    <p class="who" id="who"></p>
+
+    <article id="activity" aria-labelledby="activity-title">
+      <div class="activity-header-bar">
+        <div id="activity-mascot" class="activity-mascot" aria-hidden="true"></div>
+        <div class="activity-header-text">
+          <h1 id="activity-title" tabindex="-1">Loading…</h1>
+          <p class="instruction" id="activity-instruction"></p>
+          <div id="listen-slot"></div>
+        </div>
+      </div>
+
+      <div class="activity-controls" id="activity-controls" aria-label="Activity controls" hidden>
+        <p class="activity-timer" aria-label="Time in this activity">
+          Time: <span id="activity-time">0:00</span>
+        </p>
+        <button class="btn secondary" id="activity-pause" type="button">Pause</button>
+        <button class="btn secondary" id="activity-sound-toggle" type="button" aria-pressed="true">
+          Voice: On
+        </button>
+      </div>
+
+      <section class="activity-paused notice" id="activity-paused" role="status" hidden>
+        <p>Paused. Take a break!</p>
+        <button class="btn btn-large" id="activity-resume" type="button">Continue ▶</button>
+      </section>
+
+      <p class="notice" id="load-error" role="alert" hidden></p>
+
+      <section class="panel demo-panel" id="activity-demo" aria-labelledby="demo-title" hidden>
+        <h2 id="demo-title">See how it works!</h2>
+        <div class="question-visual" id="demo-visual"></div>
+        <p id="demo-text"></p>
+        <div class="listen-row" id="demo-listen-slot"></div>
+        <div class="stage-actions">
+          <button class="btn btn-large" id="demo-start-btn" type="button">Start! ▶</button>
+        </div>
+      </section>
+
+      <section class="stage" id="stage" aria-label="Activity">
+        <p>Loading game…</p>
+      </section>
+
+      <section class="summary" id="summary" aria-labelledby="summary-title" hidden>
+        <div class="celebration-dots" aria-hidden="true">
+          <span>★</span><span>✨</span><span>★</span><span>✨</span><span>★</span>
+        </div>
+        <div class="summary-top">
+          <div id="summary-mascot" aria-hidden="true"></div>
+          <div class="summary-badge big-earned-star" aria-hidden="true">
+            <svg width="84" height="84" viewBox="0 0 24 24" fill="#ffd84d" stroke="#b57700" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <polygon points="12 2 15 8.5 22 9.3 17 14 18.4 21 12 17.6 5.6 21 7 14 2 9.3 9 8.5 12 2"/>
+            </svg>
+          </div>
+        </div>
+        <h2 id="summary-title" tabindex="-1">Yay! You did it!</h2>
+        <p id="summary-text"></p>
+        <p id="summary-note"></p>
+        <div id="summary-listen-slot"></div>
+        <div class="summary-actions">
+          <a class="btn btn-large" id="summary-next" href="activities.html" hidden>Next game →</a>
+          <button class="btn btn-large" id="again" type="button">Play again</button>
+          <a class="btn secondary btn-large" id="summary-back" href="activities.html">← All games</a>
+        </div>
+      </section>
+    </article>
+
+    <noscript>
+      <p class="notice">Please turn on JavaScript to play.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="settings.html">Settings</a>
+      <a href="login.html?role=student&amp;logout=1">Log out</a>
+    </nav>
+  </footer>
+
+  <script>
+    if (location.protocol === "file:") {
+      var title = document.getElementById("activity-title");
+      var stage = document.getElementById("stage");
+      if (title) title.textContent = "Local server needed";
+      if (stage) {
+        var p = document.createElement("p");
+        p.className = "notice";
+        p.textContent = "Please open BloomPath using a local web server (such as VS Code Live Server), not by double-clicking the HTML file.";
+        stage.replaceChildren(p);
+      }
+    }
+  </script>
+</body>
+</html>

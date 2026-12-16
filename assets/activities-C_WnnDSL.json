@@ -1,0 +1,236 @@
+{
+  "categories": [
+    { "id": "academics",     "title": "Learn",          "description": "Letters, numbers, coins and typing", "icon": "book" },
+    { "id": "recognition",   "title": "Spot and Match", "description": "Shapes, colours and pictures",        "icon": "shapes" },
+    { "id": "memory",        "title": "Remember",       "description": "Pairs, patterns and picture memory",  "icon": "grid" },
+    { "id": "communication", "title": "Talk",           "description": "Say what you need and feel",          "icon": "chat" },
+    { "id": "living",        "title": "Daily Life",     "description": "Routines and everyday skills",        "icon": "house" }
+  ],
+
+  "activities": [
+    {
+      "id": "find-the-letter",
+      "sequenceOrder": 1,
+      "category": "academics",
+      "type": "choice",
+      "title": "Find the letter",
+      "summary": "Tap the letter that matches.",
+      "instruction": "Read or listen to the question. Tap the letter that matches. Take your time.",
+      "largeLabels": true,
+      "visual": { "type": "text", "text": "A" },
+      "demo": {
+        "title": "Watch how it works!",
+        "text": "Look at the big letter on top, then tap the matching letter button below.",
+        "speak": "Look at the big letter on top, then tap the matching letter button below.",
+        "visual": { "type": "text", "text": "A" },
+        "visualLabel": "Example letter A"
+      }
+    },
+    {
+      "id": "count-the-objects",
+      "sequenceOrder": 2,
+      "category": "academics",
+      "type": "choice",
+      "title": "Count the objects",
+      "summary": "Count the shapes and pick the number.",
+      "instruction": "Look at the shapes carefully. Count them slowly and tap the matching number.",
+      "largeLabels": true,
+      "visual": { "type": "count", "shape": "star", "color": "yellow", "count": 3 },
+      "demo": {
+        "title": "Let's count together!",
+        "text": "Point to each shape one by one: 1, 2. Then tap the number button that matches.",
+        "speak": "Point to each shape one by one, 1, 2, then tap the matching number.",
+        "visual": { "type": "count", "shape": "circle", "color": "green", "count": 2 },
+        "visualLabel": "Two green circles"
+      }
+    },
+    {
+      "id": "counting-coins",
+      "sequenceOrder": 3,
+      "category": "academics",
+      "type": "choice",
+      "title": "Counting Coins",
+      "summary": "Count Indian rupee coins and pick the total.",
+      "instruction": "Look at the numbers on each rupee coin. Add them together and tap the total amount.",
+      "largeLabels": true,
+      "visual": { "type": "coins", "coins": [5, 2] },
+      "demo": {
+        "title": "Example: Counting Rupee Coins",
+        "text": "A ₹5 coin and a ₹2 coin together make ₹7. Read the number printed inside each coin!",
+        "speak": "A 5 rupee coin and a 2 rupee coin together make 7 rupees.",
+        "visual": { "type": "coins", "coins": [5, 2] },
+        "visualLabel": "One 5 rupee coin and one 2 rupee coin"
+      }
+    },
+    {
+      "id": "typing-garden",
+      "sequenceOrder": 4,
+      "category": "academics",
+      "type": "typing",
+      "title": "Typing Garden",
+      "summary": "Grow letters and familiar words at your own pace.",
+      "instruction": "Choose Letter Garden or Word Garden. Look, listen if you like, and type what you see.",
+      "visual": { "type": "text", "text": "🌱" },
+      "demo": {
+        "title": "How to grow flowers!",
+        "text": "Use your keyboard or tap the big on-screen letters, then press Grow! or Enter.",
+        "speak": "Type the letters you see using your keyboard or on-screen buttons, then press Grow.",
+        "visual": { "type": "icon", "name": "leaf" },
+        "visualLabel": "A growing garden leaf"
+      }
+    },
+    {
+      "id": "match-the-shape",
+      "sequenceOrder": 5,
+      "category": "recognition",
+      "type": "choice",
+      "title": "Match the shape",
+      "summary": "Find the shape that is the same.",
+      "instruction": "Look at the shape at the top. Tap the card with the same shape.",
+      "visual": { "type": "shape", "shape": "star", "color": "blue" },
+      "demo": {
+        "title": "Look at the shape edges!",
+        "text": "Count the corners or curves. A star has 5 points and a triangle has 3 straight sides.",
+        "speak": "Look closely at the shape corners and sides, then tap the matching shape.",
+        "visual": { "type": "shape", "shape": "triangle", "color": "green" },
+        "visualLabel": "A green triangle"
+      }
+    },
+    {
+      "id": "match-the-colour",
+      "sequenceOrder": 6,
+      "category": "recognition",
+      "type": "choice",
+      "title": "Match the colour",
+      "summary": "Find the same bright colour.",
+      "instruction": "Look at the colour shown at the top. Tap the picture with the same colour.",
+      "visual": { "type": "shape", "shape": "circle", "color": "red" },
+      "demo": {
+        "title": "Match the bright colour!",
+        "text": "Focus on the colour filled inside the shape, then pick the matching colour button.",
+        "speak": "Look at the colour filled inside the shape and tap the button with the same colour.",
+        "visual": { "type": "shape", "shape": "circle", "color": "yellow" },
+        "visualLabel": "A yellow circle"
+      }
+    },
+    {
+      "id": "matching-pairs",
+      "sequenceOrder": 7,
+      "category": "memory",
+      "type": "pairs",
+      "title": "Matching pairs",
+      "summary": "Turn over two cards to find pairs that match.",
+      "instruction": "Tap a card to peek, then tap another card to find its twin!",
+      "visual": { "type": "shape", "shape": "heart", "color": "red" },
+      "demo": {
+        "title": "Memory Card Twin Game",
+        "text": "Each picture hides twice on the board. Remember where you saw a picture to match both cards!",
+        "speak": "Tap two cards to look for twins. Take your time — there is no clock rushing you.",
+        "visual": { "type": "shape", "shape": "heart", "color": "red" },
+        "visualLabel": "A red heart card"
+      }
+    },
+    {
+      "id": "what-comes-next",
+      "sequenceOrder": 8,
+      "category": "memory",
+      "type": "choice",
+      "title": "What comes next?",
+      "summary": "Finish the gentle pattern.",
+      "instruction": "Look at the row of shapes or numbers. Tap what comes next in the pattern.",
+      "visual": { "type": "shape", "shape": "circle", "color": "purple" },
+      "demo": {
+        "title": "Find the repeating rhythm!",
+        "text": "Say the pictures out loud like a song: circle, square, circle... square comes next!",
+        "speak": "Say the pictures out loud in rhythm to spot what comes next.",
+        "visual": { "type": "row", "items": [{ "type": "shape", "shape": "circle", "color": "blue" }, { "type": "shape", "shape": "square", "color": "orange" }, { "type": "shape", "shape": "circle", "color": "blue" }, { "type": "text", "text": "?" }] },
+        "visualLabel": "Circle, square, circle, question mark"
+      }
+    },
+    {
+      "id": "remember-the-sequence",
+      "sequenceOrder": 9,
+      "category": "memory",
+      "type": "sequence",
+      "title": "Remember the sequence",
+      "summary": "See the picture order, hide them, and tap them back in order.",
+      "instruction": "Look at the pictures in order first. Tap 'Hide & start my turn' when you feel ready!",
+      "visual": { "type": "icon", "name": "sun" },
+      "demo": {
+        "title": "Picture Order Memory",
+        "text": "Say the picture names left to right in your head, hide them when ready, then tap them in order. You can always peek again!",
+        "speak": "Look at the pictures from left to right. When you feel ready, hide them and tap them in the same order.",
+        "visual": { "type": "row", "items": [{ "type": "icon", "name": "sun" }, { "type": "icon", "name": "fish" }] },
+        "visualLabel": "Sun then fish"
+      }
+    },
+    {
+      "id": "how-do-i-feel",
+      "sequenceOrder": 10,
+      "category": "communication",
+      "type": "choice",
+      "title": "How do I feel?",
+      "summary": "Match the expression with the feeling word.",
+      "instruction": "Look at the face or story. Tap the feeling that matches.",
+      "visual": { "type": "face", "mood": "happy" },
+      "demo": {
+        "title": "Read the face clues!",
+        "text": "Look at the eyes and mouth on the face: big smile = Happy, turned-down mouth = Sad.",
+        "speak": "Look at the eyes and mouth on the face to see how someone feels.",
+        "visual": { "type": "face", "mood": "happy" },
+        "visualLabel": "A smiling happy face"
+      }
+    },
+    {
+      "id": "what-do-i-need",
+      "sequenceOrder": 11,
+      "category": "communication",
+      "type": "choice",
+      "title": "What do I need?",
+      "summary": "Pick what helps in each everyday moment.",
+      "instruction": "Read or listen to how you feel, then tap the picture that helps you.",
+      "visual": { "type": "icon", "name": "cup" },
+      "demo": {
+        "title": "Ask for what helps!",
+        "text": "Feeling thirsty? A cup of water helps! Need help with something tricky? Tap Help.",
+        "speak": "Think about what helps most — water when thirsty, food when hungry, or asking for help.",
+        "visual": { "type": "icon", "name": "hand" },
+        "visualLabel": "A helping hand"
+      }
+    },
+    {
+      "id": "morning-routine",
+      "sequenceOrder": 12,
+      "category": "living",
+      "type": "order",
+      "title": "Morning routine",
+      "summary": "Put the morning steps in order.",
+      "instruction": "Tap the morning steps in order, starting with what happens first.",
+      "visual": { "type": "icon", "name": "sun" },
+      "demo": {
+        "title": "First, Next, Last!",
+        "text": "First we Wake up, then Get dressed, Eat breakfast, and Go to school.",
+        "speak": "Start with what you do right after waking up, then tap each step in order.",
+        "visual": { "type": "icon", "name": "sun" },
+        "visualLabel": "Morning sun"
+      }
+    },
+    {
+      "id": "what-should-i-wear",
+      "sequenceOrder": 13,
+      "category": "living",
+      "type": "choice",
+      "title": "What should I wear?",
+      "summary": "Choose the right clothing for the weather.",
+      "instruction": "Think about the weather outside and tap the best choice.",
+      "visual": { "type": "icon", "name": "umbrella" },
+      "demo": {
+        "title": "Dress for the weather!",
+        "text": "Cold day? Pick a warm coat. Rainy walk? Open an umbrella. Hot sun? A cool T-shirt helps!",
+        "speak": "Think about whether it is cold, hot, or rainy outside, then tap the right item.",
+        "visual": { "type": "icon", "name": "umbrella" },
+        "visualLabel": "An open umbrella"
+      }
+    }
+  ]
+}

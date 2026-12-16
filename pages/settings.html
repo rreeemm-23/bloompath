@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings | BloomPath</title>
+  <meta name="description" content="Change text size, colours, letter style, movement, and friendly voice settings on BloomPath.">
+  <meta name="theme-color" content="#fffbf2">
+
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem("bloompath.settings")) || {};
+      var d = document.documentElement.dataset;
+      if (s.size === "normal" || s.size === "large" || s.size === "xlarge") d.size = s.size;
+      if (s.theme === "default" || s.theme === "contrast") d.theme = s.theme;
+      if (s.font === "default" || s.font === "easy") d.font = s.font;
+      if (s.motion === "normal" || s.motion === "reduce") d.motion = s.motion;
+    } catch (e) {}
+  </script>
+
+
+  <script type="module" crossorigin src="/assets/settings-DPn4Rlp9.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/mascot-DW1Y366a.js">
+  <link rel="stylesheet" crossorigin href="/assets/mascot-EuPmxYGg.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="logo" href="../index.html">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 21v-9"/>
+            <path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"/>
+            <path d="M12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/>
+          </svg>
+        </span>
+        BloomPath
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="btn secondary" href="../index.html">Home</a>
+        <a class="btn secondary" href="login.html?role=student&amp;logout=1">Log out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <a class="back-link" href="../index.html">Back to home</a>
+
+    <section class="page-banner" aria-labelledby="page-title">
+      <div class="page-banner-text">
+        <h1 id="page-title">Settings</h1>
+        <p>Make BloomPath comfortable for your eyes and ears. Choices are saved on this device.</p>
+      </div>
+      <div class="page-banner-art" id="settings-mascot" aria-hidden="true"></div>
+    </section>
+
+    <form id="settings-form">
+      <fieldset class="setting">
+        <legend>Text size</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="size" value="normal"><span>Normal</span></label>
+          <label class="choice"><input type="radio" name="size" value="large"><span>Large</span></label>
+          <label class="choice"><input type="radio" name="size" value="xlarge"><span>Extra large</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Colours</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="theme" value="default"><span>Cheerful &amp; soft</span></label>
+          <label class="choice"><input type="radio" name="theme" value="contrast"><span>High contrast</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Letter style</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="font" value="default"><span>Standard</span></label>
+          <label class="choice"><input type="radio" name="font" value="easy"><span>Easy to read</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Movement</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="motion" value="normal"><span>Normal</span></label>
+          <label class="choice"><input type="radio" name="motion" value="reduce"><span>Less movement</span></label>
+        </div>
+      </fieldset>
+
+      <section class="panel voice-panel" aria-labelledby="voice-heading">
+        <h2 id="voice-heading">Voice &amp; sound for Parents and Teachers</h2>
+        <p class="hint-text">BloomPath uses your browser's built-in device voices to read gently aloud.</p>
+
+        <fieldset class="setting">
+          <legend>Sound</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="sound" value="on"><span>Sound on</span></label>
+            <label class="choice"><input type="radio" name="sound" value="off"><span>Sound off</span></label>
+          </div>
+        </fieldset>
+
+        <p class="notice" id="voice-unavailable" hidden>
+          Read-aloud voice is not available in this browser, so all written instructions stay visible on screen.
+        </p>
+
+        <div id="voice-settings-panel">
+          <fieldset class="setting">
+            <legend>Speaking speed</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="speed" value="slow"><span>Slower</span></label>
+              <label class="choice"><input type="radio" name="speed" value="gentle"><span>Gentle (recommended)</span></label>
+              <label class="choice"><input type="radio" name="speed" value="normal"><span>Normal</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="voice-select">Device voice</label>
+            <select id="voice-select" name="voice">
+              <option value="auto">Auto (warmest English voice on this device)</option>
+            </select>
+            <p class="hint-text" id="voice-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <button type="button" id="test-voice" class="btn">Test voice</button>
+        </div>
+      </section>
+
+      <p class="preview" aria-live="polite">
+        This is a preview. Hello, little learner! The quick brown fox jumps over the lazy dog.
+      </p>
+
+      <button type="button" id="reset" class="btn secondary">Reset all settings</button>
+    </form>
+
+    <noscript>
+      <p class="notice">BloomPath needs JavaScript to save settings. Please turn JavaScript on in your browser.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../index.html">Home</a>
+      <a href="login.html?role=student&amp;logout=1">Log out</a>
+    </nav>
+  </footer>
+</body>
+</html>

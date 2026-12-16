@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-login-role="student">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BloomPath Login</title>
+  <meta name="description" content="A colorful and child-friendly way to sign in to BloomPath.">
+  <meta name="theme-color" content="#a9e3d8">
+  <script>
+    const requestedRole = new URLSearchParams(location.search).get("role");
+    document.documentElement.dataset.loginRole =
+      requestedRole === "parent" || requestedRole === "teacher" ? requestedRole : "student";
+    try {
+      var s = JSON.parse(localStorage.getItem("bloompath.settings")) || {};
+      var d = document.documentElement.dataset;
+      if (s.size === "normal" || s.size === "large" || s.size === "xlarge") d.size = s.size;
+      if (s.theme === "default" || s.theme === "contrast") d.theme = s.theme;
+      if (s.font === "default" || s.font === "easy") d.font = s.font;
+      if (s.motion === "normal" || s.motion === "reduce") d.motion = s.motion;
+    } catch (e) {}
+  </script>
+  <script type="module" crossorigin src="/assets/login-Bc3WSBmO.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/mascot-DW1Y366a.js">
+  <link rel="modulepreload" crossorigin href="/assets/students-CT31QT-N.js">
+  <link rel="modulepreload" crossorigin href="/assets/auth-Cze7cwDp.js">
+  <link rel="stylesheet" crossorigin href="/assets/mascot-EuPmxYGg.css">
+  <link rel="stylesheet" crossorigin href="/assets/login-BsbuE6nX.css">
+</head>
+<body class="login-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header login-header">
+    <div class="inner">
+      <a class="logo" href="../index.html">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 21v-9"/>
+            <path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"/>
+            <path d="M12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/>
+          </svg>
+        </span>
+        BloomPath
+      </a>
+      <nav class="site-nav login-nav" aria-label="Main">
+        <a class="btn secondary" href="../index.html">Home</a>
+        <a class="btn secondary" href="settings.html">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="login-main">
+    <a class="back-link login-back-link" href="../index.html">Back to role selection</a>
+    <p class="feedback login-session-message" id="student-session-message" role="status" aria-live="polite"></p>
+    <h1 class="login-title" id="login-title">Student Login</h1>
+
+    <div class="login-layout">
+      <div class="login-illustration">
+        <div id="login-mascot-slot"></div>
+        <div class="login-role-art" aria-hidden="true">
+          <svg class="role-art-student" viewBox="0 0 48 48">
+            <path d="M24 7c5 0 7 6 4 10-3-1-5-4-4-10Zm17 14c-1 5-7 6-10 2 2-3 5-4 10-2ZM33 39c-5 1-8-4-5-8 3 1 5 4 5 8ZM9 31c1-5 7-6 10-2-2 3-5 4-10 2Zm6-18c5-1 8 4 5 8-3-1-5-4-5-8Z"/>
+            <circle cx="24" cy="24" r="5"/>
+          </svg>
+          <svg class="role-art-parent" viewBox="0 0 48 48">
+            <path d="m6 22 18-15 18 15v20H6V22Z"/>
+            <path d="M20 42V28h8v14M14 24h6v6h-6zM29 24h6v6h-6z"/>
+            <path d="M24 20s-5-3-5-6a3 3 0 0 1 5-2 3 3 0 0 1 5 2c0 3-5 6-5 6Z"/>
+          </svg>
+          <svg class="role-art-teacher" viewBox="0 0 48 48">
+            <path d="M5 10c8-3 14-1 19 3 5-4 11-6 19-3v28c-8-3-14-1-19 3-5-4-11-6-19-3V10Z"/>
+            <path d="M24 13v28M10 17c4-1 7 0 10 2M10 24c4-1 7 0 10 2M28 19c3-2 6-3 10-2M28 26c3-2 6-3 10-2"/>
+          </svg>
+        </div>
+      </div>
+
+      <section class="panel classroom-login-panel login-card student-panel" id="student-panel" aria-labelledby="student-title">
+        <h2 class="login-card-title" id="student-title">Student Sign In</h2>
+        <p class="hint-text" id="student-entry-help">Tap your name to start!</p>
+        <section class="login-flow-step" id="roster-step" aria-labelledby="roster-heading" hidden>
+          <h2 id="roster-heading" tabindex="-1">Pick your name</h2>
+          <ul class="profile-grid name-only-grid" id="roster-list"></ul>
+        </section>
+        <section class="login-flow-step" id="student-character-step" aria-labelledby="student-character-heading" hidden>
+          <div class="login-step-heading">
+            <h2 id="student-character-heading" tabindex="-1">Pick your character</h2>
+            <button class="btn secondary login-change-button student-nav-btn" id="change-student-btn" type="button" hidden>← Back</button>
+          </div>
+          <p class="selected-student-prompt" id="selected-student-prompt"></p>
+          <div class="profile-grid" id="student-character-grid" role="group" aria-label="Pick your character"></div>
+          <button class="btn login-continue btn-large" id="enter-classroom-btn" type="button" disabled>Continue →</button>
+        </section>
+        <p class="feedback login-feedback" id="student-login-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel adult-panel login-card adult-login-card" id="adult-panel" aria-labelledby="adult-title" hidden>
+        <h2 class="login-card-title" id="adult-title">Sign in</h2>
+        <form id="adult-auth-form" class="adult-auth-form">
+          <div class="field login-field">
+            <label for="adult-email">Username or email</label>
+            <input id="adult-email" name="username" type="text" autocomplete="username" placeholder="you@example.com" required>
+          </div>
+          <div class="field login-field">
+            <label for="adult-password">Password</label>
+            <input id="adult-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="login-auth-actions">
+            <button class="btn login-continue" id="adult-login" type="submit">Sign in</button>
+            <button class="btn login-signup" id="adult-register" type="button">Sign up</button>
+          </div>
+        </form>
+        <p class="feedback login-feedback" id="auth-message" role="status" aria-live="polite"></p>
+        <section class="recovery-card" id="password-recovery" aria-labelledby="recovery-title" hidden>
+          <h3 id="recovery-title">Choose a new password</h3>
+          <label for="adult-new-password">New password</label>
+          <input id="adult-new-password" type="password" autocomplete="new-password">
+          <button class="btn login-continue" id="adult-save-password" type="button">Save password</button>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer login-footer">
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../index.html">Home</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+  </footer>
+</body>
+</html>
