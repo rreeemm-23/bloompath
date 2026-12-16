@@ -2,7 +2,6 @@ import { isSupabaseConfigured, requireSupabase } from "./supabase.js";
 import {
   clearActiveProfileSession,
   hasActiveProfileSession,
-  SECRET_OBJECTS,
 } from "./profiles.js";
 
 const ACTIVE_STUDENT_KEY = "bloompath.cloudStudent";
@@ -34,16 +33,15 @@ export async function listAccessibleStudents() {
   return data;
 }
 
-export async function createStudent({ name, avatar, deskNumber, secretObject, difficulty }) {
+export async function createStudent({ name, avatar, deskNumber, difficulty }) {
   const studentName = requireText(name, "Student name", 100);
   const studentAvatar = requireText(avatar || "🌱", "Student avatar", 80);
   if (!Number.isInteger(deskNumber) || deskNumber < 1 || deskNumber > 6) {
     throw new Error("Choose one of the six classroom desks.");
   }
-  const studentSecretObject = requireText(secretObject, "Secret picture", 40).toLowerCase();
-  if (!SECRET_OBJECTS.some((item) => item.id === studentSecretObject)) {
-    throw new Error("Choose a valid secret picture.");
-  }
+  // The database still stores a legacy credential for existing migration
+  // compatibility. Learner sign-in no longer uses or exposes it.
+  const studentSecretObject = "apple";
   if (!["easy", "medium", "hard"].includes(difficulty)) {
     throw new Error("Difficulty must be easy, medium, or hard.");
   }
@@ -60,9 +58,12 @@ export async function createParentAccount({ studentId, email, password }) {
   if (typeof studentId !== "string" || !/^[0-9a-f-]{36}$/i.test(studentId)) {
     throw new Error("Choose a valid student.");
   }
-  const parentEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  const rawIdentifier = typeof email === "string" ? email.trim().toLowerCase() : "";
+  const parentEmail = rawIdentifier && !rawIdentifier.includes("@") && /^[a-z0-9._-]+$/i.test(rawIdentifier)
+    ? `${rawIdentifier}@bloompath.test`
+    : rawIdentifier;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) {
-    throw new Error("Enter a valid parent email address.");
+    throw new Error("Enter a valid parent username or email address.");
   }
   if (typeof password !== "string" || password.length < 10 || password.length > 128) {
     throw new Error("Use a password between 10 and 128 characters.");
@@ -71,7 +72,20 @@ export async function createParentAccount({ studentId, email, password }) {
   const { data, error } = await requireSupabase().functions.invoke("create-parent-account", {
     body: { studentId, email: parentEmail, password },
   });
-  if (error) throw error;
+  if (error) {
+    let serverMessage = "";
+    try {
+      const ctx = error?.context;
+      if (ctx && typeof ctx.json === "function") {
+        const parsed = await ctx.json();
+        if (typeof parsed?.error === "string") serverMessage = parsed.error;
+      }
+    } catch {
+      // Fall back to the invoke error message when body is unavailable.
+    }
+    if (serverMessage) throw new Error(serverMessage);
+    throw error;
+  }
   if (!data?.parent?.id || data.parent.email !== parentEmail) {
     throw new Error("The parent account response was incomplete. Refresh and check linked accounts.");
   }
@@ -139,26 +153,6 @@ export async function getStudentDailyTimeBudget(studentId) {
     remainingSeconds,
     resetsAt: budget.resets_at,
   };
-}
-
-export async function setStudentSecretObject({ studentId, secretObject }) {
-  return rpc("set_student_secret_object", {
-    p_student_id: studentId,
-    p_secret_object: requireText(secretObject, "Secret object", 40).toLowerCase(),
-  });
-}
-
-export async function rotateTeacherClassroomCode() {
-  return rpc("rotate_teacher_classroom_code", {});
-}
-
-export async function getTeacherClassroomStatus() {
-  return rpc("get_teacher_classroom_status", {});
-}
-
-export async function lookupClassroomRoster(classroomCode) {
-  const normalized = requireText(classroomCode, "Classroom code", 20);
-  return rpc("lookup_classroom_roster", { p_classroom_code: normalized });
 }
 
 export async function archiveStudent(studentId) {
@@ -316,9 +310,92 @@ function storePracticeSession({ studentId, name, avatar, practiceToken }) {
     sessionStorage.removeItem(LEGACY_PRACTICE_TOKEN_HASH_KEY);
     if (typeof name === "string") sessionStorage.setItem(ACTIVE_STUDENT_NAME_KEY, name);
     if (typeof avatar === "string") sessionStorage.setItem(ACTIVE_STUDENT_AVATAR_KEY, avatar);
-  } catch {
+  } catch (error) {
+    console.error("Could not store student practice session.", error);
     clearActiveStudent();
     throw new Error("This browser could not save the practice session.");
+  }
+}
+
+export async function listPublicStudentRoster() {
+  const data = await rpc("list_student_entry_roster");
+  return Array.isArray(data) ? data : [];
+}
+
+export async function beginStudentPracticeByStudentAndAvatar(studentId, avatarId) {
+  if (typeof studentId !== "string" || !/^[0-9a-f-]{36}$/i.test(studentId)) {
+    throw new Error("Choose a valid learner name first.");
+  }
+  const cleanAvatar = requireText(avatarId || "sunny-owl", "Character", 80);
+  if (hasActiveProfileSession()) {
+    throw new Error("Log out of the current learner before starting a cloud student session.");
+  }
+  if (getActiveStudentId()) {
+    clearActiveStudent({ announce: false });
+  }
+
+  try {
+    const data = await rpc("start_student_practice_for_student", {
+      p_student_id: studentId,
+      p_avatar: cleanAvatar,
+    });
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row?.student_id || !row?.practice_token) {
+      console.error("start_student_practice_for_student returned incomplete data.", {
+        studentId,
+        cleanAvatar,
+        data,
+      });
+      throw new Error("Could not start a valid student practice session.");
+    }
+    storePracticeSession({
+      studentId: row.student_id,
+      name: row.name || "Learner",
+      avatar: cleanAvatar,
+      practiceToken: row.practice_token,
+    });
+    return row;
+  } catch (error) {
+    console.error("beginStudentPracticeByStudentAndAvatar failed:", error?.message || error, error);
+    clearActiveStudent();
+    throw error;
+  }
+}
+
+export async function beginStudentPracticeByCharacter(avatarId) {
+  const cleanAvatar = requireText(avatarId || "sunny-owl", "Character", 80);
+  if (hasActiveProfileSession()) {
+    throw new Error("Log out of the current learner before starting a cloud student session.");
+  }
+  if (getActiveStudentId()) {
+    clearActiveStudent({ announce: false });
+  }
+
+  try {
+    const data = await rpc("start_student_practice_by_avatar", {
+      p_avatar: cleanAvatar,
+    });
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row?.student_id || !row?.practice_token) {
+      console.error("start_student_practice_by_avatar returned incomplete data.", { cleanAvatar, data });
+      throw new Error("Could not start a valid student practice session.");
+    }
+    storePracticeSession({
+      studentId: row.student_id,
+      name: row.name || "Learner",
+      avatar: cleanAvatar,
+      practiceToken: row.practice_token,
+    });
+    return row;
+  } catch (error) {
+    console.error("beginStudentPracticeByCharacter failed:", error?.message || error, {
+      code: error?.code,
+      details: error?.details,
+      hint: error?.hint,
+      error,
+    });
+    clearActiveStudent();
+    throw error;
   }
 }
 
@@ -335,47 +412,37 @@ export async function beginStudentPractice(student) {
   }
 
   try {
+    const supabase = requireSupabase();
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData?.session?.user?.id) {
+      throw new Error("A signed-in teacher session is required to start student practice.");
+    }
+
     const data = await rpc("start_student_practice", { p_student_id: studentId });
     const row = Array.isArray(data) ? data[0] : data;
+    if (!row?.practice_token) {
+      console.error("start_student_practice returned no practice_token.", { studentId, data });
+    }
     storePracticeSession({
       studentId,
       name: typeof student === "object" && student ? student.name || "" : "",
       avatar: typeof student === "object" && student ? student.avatar || "" : "",
       practiceToken: row?.practice_token,
     });
-    const { error } = await requireSupabase().auth.signOut({ scope: "local" });
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) throw error;
     return row;
   } catch (error) {
+    console.error("beginStudentPractice failed:", error?.message || error, {
+      code: error?.code,
+      details: error?.details,
+      hint: error?.hint,
+      error,
+    });
     clearActiveStudent();
     throw error;
   }
-}
-
-export async function loginStudentWithSecret({ classroomCode, studentId, secretObject }) {
-  if (hasActiveProfileSession()) {
-    throw new Error("Log out of the current learner before starting a cloud student session.");
-  }
-  if (getActiveStudentId() && getActiveStudentId() !== studentId) {
-    throw new Error("Log out of the current learner before selecting another student.");
-  }
-  if (typeof studentId !== "string" || !/^[0-9a-f-]{36}$/i.test(studentId)) {
-    throw new Error("Choose a valid student profile.");
-  }
-
-  const data = await rpc("login_student_with_secret", {
-    p_classroom_code: requireText(classroomCode, "Classroom code", 20),
-    p_student_id: studentId,
-    p_secret_object: requireText(secretObject, "Secret picture", 40).toLowerCase(),
-  });
-  const row = Array.isArray(data) ? data[0] : data;
-  storePracticeSession({
-    studentId: row?.student_id || studentId,
-    name: row?.name || "",
-    avatar: row?.avatar || "",
-    practiceToken: row?.practice_token,
-  });
-  return row;
 }
 
 export async function getActiveStudentPracticeProfile() {

@@ -131,11 +131,11 @@ let startingGame = false;
 function updateSoundToggle() {
   if (!soundToggleButton) return;
   const enabled = loadSettings().sound === "on";
-  soundToggleButton.textContent = `Sound & voice: ${enabled ? "On" : "Off"}`;
+  soundToggleButton.textContent = `Voice: ${enabled ? "On" : "Off"}`;
   soundToggleButton.setAttribute("aria-pressed", String(enabled));
   soundToggleButton.setAttribute(
     "aria-label",
-    enabled ? "Turn sound and spoken feedback off" : "Turn sound and spoken feedback on"
+    enabled ? "Turn voice off" : "Turn voice on"
   );
 }
 
@@ -247,25 +247,11 @@ async function main() {
     return;
   }
 
-  // Enforce sequential progression lock before opening any later activity
+  // Allow playing every activity across all categories and difficulty levels.
   try {
-    const stats = await getActiveProgressStats(cloudStudent.id);
-    const blocker = allActivities.find(
-      (other) =>
-        (other.sequenceOrder || 0) < (catalogActivity.sequenceOrder || 0) &&
-        !stats.completedIds.has(other.id)
-    );
-    if (blocker) {
-      showProblem(
-        `Step ${catalogActivity.sequenceOrder} (${catalogActivity.title}) is locked right now. Finish Step ${blocker.sequenceOrder} (${blocker.title}) first!`,
-        `activities.html?category=${encodeURIComponent(blocker.category)}`
-      );
-      return;
-    }
+    await getActiveProgressStats(cloudStudent.id);
   } catch (error) {
-    console.error("Could not verify progression status.", error);
-    showProblem("We could not check your unlocked activities yet. Please reload.");
-    return;
+    console.error("Could not load progress summary.", error);
   }
 
   let serverPayload;
@@ -301,24 +287,18 @@ async function main() {
   backLink.href = groupLink;
   summaryBack.href = groupLink;
 
-  const listen = createListenButton(activity.instruction, "Listen to instructions", {
-    clipKey: `instruction.${activity.id}`,
-  });
-  const replay = createListenButton(activity.instruction, "Replay", {
-    compact: true,
-    replay: true,
-    ariaLabel: "Replay instructions",
+  const listen = createListenButton(activity.instruction, "Listen", {
     clipKey: `instruction.${activity.id}`,
   });
   const demoButton = activity.demo
-    ? el("button", { class: "btn secondary", type: "button", text: "See picture example" })
+    ? el("button", { class: "btn secondary student-nav-btn", type: "button", text: "See example" })
     : null;
   if (demoButton) {
     demoButton.addEventListener("click", () => showDemo(false));
   }
 
   listenSlot.replaceChildren(
-    el("div", { class: "listen-row" }, [listen, replay, demoButton].filter(Boolean))
+    el("div", { class: "listen-row" }, [listen, demoButton].filter(Boolean))
   );
 
   function showDemo(isInitial) {
@@ -332,16 +312,16 @@ async function main() {
     stage.hidden = true;
     activityControls.hidden = true;
     summary.hidden = true;
-    demoTitle.textContent = activity.demo.title || "Watch how it works!";
+    demoTitle.textContent = activity.demo.title || "See how it works!";
     demoText.textContent = activity.demo.text || "";
     const vis = renderVisual(activity.demo.visual, 96);
     demoVisual.replaceChildren(vis || "");
-    demoVisual.setAttribute("aria-label", activity.demo.visualLabel || "Demonstration picture");
+    demoVisual.setAttribute("aria-label", activity.demo.visualLabel || "Example picture");
     demoVisual.hidden = !vis;
-    const listenDemo = createListenButton(activity.demo.speak || activity.demo.text, "Listen to example");
+    const listenDemo = createListenButton(activity.demo.speak || activity.demo.text, "Listen");
     demoListenSlot.replaceChildren(listenDemo || "");
     if (demoStartBtn) {
-      demoStartBtn.textContent = isInitial ? "Got it! Start activity" : "Back to activity";
+      demoStartBtn.textContent = isInitial ? "Start! ▶" : "Back to game ▶";
     }
     demoPanel.hidden = false;
     setMascotMood("happy");
@@ -375,12 +355,12 @@ async function main() {
     }
 
     summaryText.textContent = dailyTimeLimitReached
-      ? "Your learning time is up for today. Your effort still matters!"
+      ? "Time is up for today! Great try!"
       : result.message;
     if (savedProgress) {
       summaryNote.textContent = savedProgress.is_first_completion
-        ? "★ You earned a permanent star! You're doing a great job!"
-        : "★ Great replay! You already earned your permanent star for this activity.";
+        ? "★ Big star earned! Way to go!"
+        : "★ Great job! You played again!";
       const nextActivity = allActivities.find(
         (candidate) => candidate.sequenceOrder > activity.sequenceOrder
       );
@@ -388,7 +368,7 @@ async function main() {
         summaryNext.href = nextActivity
           ? `activity.html?id=${encodeURIComponent(nextActivity.id)}`
           : "activities.html";
-        summaryNext.textContent = nextActivity ? "Next Activity" : "All activities";
+        summaryNext.textContent = nextActivity ? "Next game →" : "All games →";
         summaryNext.hidden = false;
       }
       publishBuddyMessage(
@@ -399,8 +379,8 @@ async function main() {
       );
     } else {
       summaryNote.textContent = dailyTimeLimitReached
-        ? "Your Teacher's daily learning-time limit has been reached. No activity star was added."
-        : "You finished! Your attempt could not be saved right now. Please ask your Teacher or check the connection.";
+        ? "Time limit reached today. See you next time!"
+        : "Great job! Could not save right now.";
       if (summaryNext) summaryNext.hidden = true;
       publishBuddyMessage(
         dailyTimeLimitReached

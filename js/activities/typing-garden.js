@@ -1,7 +1,7 @@
 import { createListenButton } from "../speech.js";
 import { playAnswerFeedback } from "../answer-feedback.js";
 import { renderBloom } from "../mascot.js";
-import { el, renderProgressPath, renderVisual } from "../ui.js";
+import { el, renderProgressPath, renderVisual, triggerRightAnswerCelebration } from "../ui.js";
 
 const LOCAL_STATS_KEY = "bloompath.typingGarden.sessions";
 const MAX_LOCAL_SESSIONS = 50;
@@ -340,6 +340,8 @@ export function start(activity, ctx) {
         playAnswerFeedback(feedbackKind);
         setBuddy("That's right!", "cheering");
         renderRound("next");
+        const solvedCard = ctx.stage.querySelector(".typing-bloom-flower") || ctx.stage.querySelector(".feedback");
+        if (solvedCard) triggerRightAnswerCelebration(solvedCard);
       } else {
         feedbackText = "Almost there. Try again!";
         feedbackKind = "gentle";

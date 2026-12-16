@@ -79,6 +79,14 @@ html[data-theme="contrast"] .role-card {
   border-color: #ffffff;
   color: #ffffff;
 }
+html[data-theme="contrast"] .profile-card[aria-current="true"],
+html[data-theme="contrast"] .profile-card[aria-pressed="true"],
+html[data-theme="contrast"] .profile-card.is-selected {
+  background: #ffe600;
+  color: #000000;
+  border-color: #ffffff;
+  border-width: 5px;
+}
 html[data-theme="contrast"] .hero-kicker,
 html[data-theme="contrast"] .hero-tagline,
 html[data-theme="contrast"] .summary-badge,

@@ -31,20 +31,14 @@ export function getSecretObject(id) {
   return SECRET_OBJECTS.find((item) => item.id === key) || SECRET_OBJECTS[0];
 }
 
-// Pictures a student can pick (drawn by ui.js — cartoon animals + colourful shapes)
+// Cute animal avatars a student or teacher can pick (drawn by ui.js)
 export const AVATARS = [
-  { id: "sunny-owl",       label: "Sunny owl",       type: "animal", animal: "owl" },
-  { id: "happy-bunny",     label: "Happy bunny",     type: "animal", animal: "bunny" },
-  { id: "gentle-bear",     label: "Gentle bear",     type: "animal", animal: "bear" },
-  { id: "curious-fox",     label: "Curious fox",     type: "animal", animal: "fox" },
-  { id: "mint-cat",        label: "Mint kitty",      type: "animal", animal: "cat" },
-  { id: "little-frog",     label: "Little frog",     type: "animal", animal: "frog" },
-  { id: "blue-circle",     label: "Blue circle",     type: "shape",  shape: "circle",   color: "blue" },
-  { id: "green-triangle",  label: "Green triangle",  type: "shape",  shape: "triangle", color: "green" },
-  { id: "yellow-star",     label: "Yellow star",     type: "shape",  shape: "star",     color: "yellow" },
-  { id: "red-heart",       label: "Red heart",       type: "shape",  shape: "heart",    color: "red" },
-  { id: "purple-diamond",  label: "Purple diamond",  type: "shape",  shape: "diamond",  color: "purple" },
-  { id: "orange-square",   label: "Orange square",   type: "shape",  shape: "square",   color: "orange" },
+  { id: "sunny-owl",   label: "Sunny Owl",   type: "animal", animal: "owl" },
+  { id: "happy-bunny", label: "Happy Bunny", type: "animal", animal: "bunny" },
+  { id: "gentle-bear", label: "Gentle Bear", type: "animal", animal: "bear" },
+  { id: "curious-fox", label: "Curious Fox", type: "animal", animal: "fox" },
+  { id: "mint-cat",    label: "Mint Kitty",  type: "animal", animal: "cat" },
+  { id: "little-frog", label: "Little Frog", type: "animal", animal: "frog" },
 ];
 
 export function getAvatar(id) {
@@ -53,8 +47,7 @@ export function getAvatar(id) {
 
 export function getAvatarVisualSpec(id) {
   const avatar = getAvatar(id);
-  if (avatar.type === "animal") return { type: "animal", animal: avatar.animal };
-  return { type: "shape", shape: avatar.shape, color: avatar.color };
+  return { type: "animal", animal: avatar.animal };
 }
 
 function makeId() {

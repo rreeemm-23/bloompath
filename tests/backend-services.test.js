@@ -41,6 +41,8 @@ import {
 import {
   archiveStudent,
   beginStudentPractice,
+  beginStudentPracticeByCharacter,
+  beginStudentPracticeByStudentAndAvatar,
   createParentAccount,
   createStudent,
   getStudentDailyTimeBudget,
@@ -50,15 +52,11 @@ import {
   getStudentLearningTimeSummary,
   getActiveStudentPracticeProfile,
   listAccessibleStudents,
-  loginStudentWithSecret,
-  lookupClassroomRoster,
   onStudentLogout,
   restoreStudent,
-  rotateTeacherClassroomCode,
   selectStudent,
   setStudentDifficulty,
   setStudentDailyTimeLimit,
-  setStudentSecretObject,
   updateStudent,
 } from "../js/students.js";
 import {
@@ -67,6 +65,7 @@ import {
   listStudentMessages,
   listStudentReviews,
   sendStudentMessage,
+  updateStructuredStudentReview,
 } from "../js/reviews.js";
 
 const SAMPLE_RAW_TOKEN = "b".repeat(64);
@@ -143,12 +142,11 @@ describe("Supabase-backed services", () => {
     await expect(signIn("adult@example.test", "wrong")).rejects.toThrow("Invalid login");
   });
 
-  it("creates, edits, and configures difficulty/secrets for student profiles through protected RPCs", async () => {
+  it("creates and edits student profiles without collecting a learner secret", async () => {
     await createStudent({
       name: " Sam ",
       avatar: "green-leaf",
       deskNumber: 4,
-      secretObject: " Apple ",
       difficulty: "easy",
     });
     expect(mocks.supabase.rpc).toHaveBeenCalledWith("create_student_at_desk", {
@@ -170,20 +168,11 @@ describe("Supabase-backed services", () => {
       p_student_id: "student-id",
       p_difficulty: "medium",
     });
-    await setStudentSecretObject({ studentId: "student-id", secretObject: " Apple " });
-    expect(mocks.supabase.rpc).toHaveBeenCalledWith("set_student_secret_object", {
-      p_student_id: "student-id",
-      p_secret_object: "apple",
-    });
     await expect(setStudentDifficulty({ studentId: "student-id", difficulty: "extreme" })).rejects.toThrow(/difficulty/i);
     await expect(createStudent({ name: " ", avatar: "x" })).rejects.toThrow(/student name/i);
     await expect(createStudent({ name: "Sam", deskNumber: 7 })).rejects.toThrow(/six classroom desks/i);
-    await expect(createStudent({
-      name: "Sam",
-      deskNumber: 1,
-      secretObject: "unknown",
-      difficulty: "medium",
-    })).rejects.toThrow(/secret picture/i);
+    await expect(createStudent({ name: "Mia", deskNumber: 1, difficulty: "medium" }))
+      .resolves.toBeDefined();
   });
 
   it("uses teacher-authorized RPCs for daily limits and validates the student time budget", async () => {
@@ -379,6 +368,21 @@ describe("Supabase-backed services", () => {
       p_review_id: null,
     });
 
+    await updateStructuredStudentReview({
+      reviewId: "123e4567-e89b-12d3-a456-426614174000",
+      reviewType: "observation",
+      content: "Updated observation.",
+      ratings: { memory: 5 },
+      sections: { strengths: "Great focus today." },
+    });
+    expect(mocks.supabase.rpc).toHaveBeenLastCalledWith("update_structured_student_review", {
+      p_review_id: "123e4567-e89b-12d3-a456-426614174000",
+      p_review_type: "observation",
+      p_content: "Updated observation.",
+      p_ratings: { memory: 5 },
+      p_sections: { strengths: "Great focus today." },
+    });
+
     const query = {
       select: vi.fn(),
       eq: vi.fn(),
@@ -560,7 +564,7 @@ describe("Supabase-backed services", () => {
     expect(estimateSessionSeconds("invalid", lastSeen)).toBe(0);
   });
 
-  it("creates a server-issued raw practice token and supports classroom-code student login", async () => {
+  it("creates a server-issued practice token for teacher-supervised student entry", async () => {
     const studentId = "11111111-1111-4111-8111-111111111111";
     mocks.supabase.rpc.mockResolvedValueOnce({
       data: [{ practice_token: SAMPLE_RAW_TOKEN, expires_at: "2026-11-28T00:00:00Z" }],
@@ -573,37 +577,83 @@ describe("Supabase-backed services", () => {
     expect(sessionStorage.getItem("bloompath.cloudStudent")).toBe(studentId);
     expect(sessionStorage.getItem("bloompath.practiceToken")).toBe(SAMPLE_RAW_TOKEN);
 
-    sessionStorage.clear();
-    await rotateTeacherClassroomCode();
-    expect(mocks.supabase.rpc).toHaveBeenCalledWith("rotate_teacher_classroom_code", {});
+    expect(mocks.supabase.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(sessionStorage.getItem("bloompath.practiceToken")).toBe(SAMPLE_RAW_TOKEN);
+  });
 
-    await lookupClassroomRoster("ABCDE-23456");
-    expect(mocks.supabase.rpc).toHaveBeenCalledWith("lookup_classroom_roster", {
-      p_classroom_code: "ABCDE-23456",
+  it("logs the underlying Supabase error and clears state if start_student_practice fails or omits a token", async () => {
+    const studentId = "11111111-1111-4111-8111-111111111111";
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const rpcError = Object.assign(new Error("Only the student's approved teacher can start classroom practice."), {
+      code: "P0001",
+      details: null,
+      hint: null,
     });
+    mocks.supabase.rpc.mockResolvedValueOnce({ data: null, error: rpcError });
 
+    await expect(beginStudentPractice(studentId)).rejects.toThrow(/approved teacher/i);
+    expect(errorSpy).toHaveBeenCalledWith(
+      "beginStudentPractice failed:",
+      "Only the student's approved teacher can start classroom practice.",
+      expect.objectContaining({ code: "P0001" })
+    );
+    expect(sessionStorage.getItem("bloompath.cloudStudent")).toBeNull();
+    expect(sessionStorage.getItem("bloompath.practiceToken")).toBeNull();
+
+    mocks.supabase.rpc.mockResolvedValueOnce({ data: [], error: null });
+    await expect(beginStudentPractice(studentId)).rejects.toThrow(/valid student practice session/i);
+    expect(errorSpy).toHaveBeenCalledWith(
+      "start_student_practice returned no practice_token.",
+      { studentId, data: [] }
+    );
+    errorSpy.mockRestore();
+  });
+
+  it("supports character-only student entry without a classroom code or adult session", async () => {
+    const studentId = "11111111-1111-4111-8111-111111111111";
     mocks.supabase.rpc.mockResolvedValueOnce({
       data: [{
         practice_token: SAMPLE_RAW_TOKEN,
-        expires_at: "2026-11-28T00:00:00Z",
+        expires_at: "2026-12-17T00:00:00Z",
         student_id: studentId,
-        name: "Sam",
-        avatar: "sunny-owl",
+        name: "Mia",
+        avatar: "happy-bunny",
         difficulty: "easy",
       }],
       error: null,
     });
-    await loginStudentWithSecret({
-      classroomCode: "ABCDE-23456",
-      studentId,
-      secretObject: "Star",
+
+    await beginStudentPracticeByCharacter("happy-bunny");
+    expect(mocks.supabase.rpc).toHaveBeenLastCalledWith("start_student_practice_by_avatar", {
+      p_avatar: "happy-bunny",
     });
-    expect(mocks.supabase.rpc).toHaveBeenCalledWith("login_student_with_secret", {
-      p_classroom_code: "ABCDE-23456",
-      p_student_id: studentId,
-      p_secret_object: "star",
-    });
+    expect(sessionStorage.getItem("bloompath.cloudStudent")).toBe(studentId);
     expect(sessionStorage.getItem("bloompath.practiceToken")).toBe(SAMPLE_RAW_TOKEN);
+    expect(sessionStorage.getItem("bloompath.cloudStudentAvatar")).toBe("happy-bunny");
+  });
+
+  it("supports name-first then character student entry without an adult session", async () => {
+    const studentId = "11111111-1111-4111-8111-111111111111";
+    mocks.supabase.rpc.mockResolvedValueOnce({
+      data: [{
+        practice_token: SAMPLE_RAW_TOKEN,
+        expires_at: "2026-12-17T00:00:00Z",
+        student_id: studentId,
+        name: "Mia",
+        avatar: "sunny-owl",
+        difficulty: "hard",
+      }],
+      error: null,
+    });
+
+    await beginStudentPracticeByStudentAndAvatar(studentId, "sunny-owl");
+    expect(mocks.supabase.rpc).toHaveBeenLastCalledWith("start_student_practice_for_student", {
+      p_student_id: studentId,
+      p_avatar: "sunny-owl",
+    });
+    expect(sessionStorage.getItem("bloompath.cloudStudent")).toBe(studentId);
+    expect(sessionStorage.getItem("bloompath.practiceToken")).toBe(SAMPLE_RAW_TOKEN);
+    expect(sessionStorage.getItem("bloompath.cloudStudentAvatar")).toBe("sunny-owl");
   });
 
   it("clears legacy practiceTokenHash entries if present", () => {

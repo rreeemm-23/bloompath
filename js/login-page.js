@@ -1,21 +1,24 @@
-import { el, renderVisual } from "./ui.js";
+﻿import { el, renderVisual } from "./ui.js";
 import { createMascotBanner } from "./mascot.js";
-import { SECRET_OBJECTS, getAvatarVisualSpec } from "./profiles.js";
+import { AVATARS, getAvatarVisualSpec } from "./profiles.js";
 import { createListenButton } from "./speech.js";
 import {
+  ensureMyProfile,
   getSession,
   getMyProfile,
   registerAdult,
   signIn,
-  signOut,
   updatePassword,
 } from "./auth.js";
 import {
   clearActiveStudent,
+  beginStudentPractice,
+  beginStudentPracticeByCharacter,
+  beginStudentPracticeByStudentAndAvatar,
   endStudentPractice,
   getActiveStudentId,
-  loginStudentWithSecret,
-  lookupClassroomRoster,
+  listAccessibleStudents,
+  listPublicStudentRoster,
 } from "./students.js";
 import { isSupabaseConfigured } from "./supabase.js";
 
@@ -28,29 +31,17 @@ const authMessage = document.getElementById("auth-message");
 const adultAuthForm = document.getElementById("adult-auth-form");
 const registerButton = document.getElementById("adult-register");
 
-const classroomStep = document.getElementById("classroom-step");
-const classroomForm = document.getElementById("classroom-code-form");
-const classroomInput = document.getElementById("classroom-code");
-const findClassroomBtn = document.getElementById("find-classroom-btn");
-const keypadModeToggle = document.getElementById("classroom-mode-toggle");
-const keypadCaption = document.getElementById("keypad-caption");
-const numberPad = document.getElementById("classroom-number-pad");
-const letterPad = document.getElementById("classroom-letter-pad");
-const backspaceButton = document.getElementById("classroom-backspace");
-const clearCodeButton = document.getElementById("classroom-clear");
-
 const rosterStep = document.getElementById("roster-step");
 const rosterHeading = document.getElementById("roster-heading");
 const rosterList = document.getElementById("roster-list");
-const changeClassroomBtn = document.getElementById("change-classroom-btn");
-
-const secretStep = document.getElementById("secret-object-step");
-const secretHeading = document.getElementById("secret-heading");
+const characterStep = document.getElementById("student-character-step");
+const characterHeading = document.getElementById("student-character-heading");
+const characterGrid = document.getElementById("student-character-grid");
 const selectedStudentPrompt = document.getElementById("selected-student-prompt");
-const secretGrid = document.getElementById("secret-object-grid");
 const changeStudentBtn = document.getElementById("change-student-btn");
-const continueStudentButton = document.getElementById("continue-student-btn");
+const enterClassroomButton = document.getElementById("enter-classroom-btn");
 const studentMessage = document.getElementById("student-login-message");
+const studentEntryHelp = document.getElementById("student-entry-help");
 
 const pageParams = new URLSearchParams(window.location.search);
 const logoutRequested = pageParams.get("logout") === "1";
@@ -86,6 +77,10 @@ if (loginTitle && adultRole) {
 }
 if (adultTitle && adultRole) {
   adultTitle.textContent = adultRole === "teacher" ? "Welcome, Teacher!" : "Welcome back!";
+}
+if (registerButton && adultRole === "parent") {
+  registerButton.hidden = true;
+  registerButton.remove();
 }
 
 if (mascotSlot) {
@@ -133,8 +128,11 @@ function getAdultCredentials() {
 
 function friendlyAuthError(error, fallback) {
   const message = error instanceof Error ? error.message : "";
-  if (/Please enter a valid email address|Please use a password with at least/i.test(message)) {
+  if (/Please enter|Please use a password with at least/i.test(message)) {
     return message;
+  }
+  if (/email not confirmed/i.test(message)) {
+    return "This parent account needs to be verified first. Ask the teacher to recreate or verify it in Supabase.";
   }
   if (/account role|teacher role|database migration/i.test(message)) return message;
   return fallback;
@@ -145,16 +143,34 @@ async function redirectAdultToDashboard() {
   try {
     profile = await getMyProfile();
   } catch (error) {
-    console.error("Could not verify the saved adult account role.", error);
-    throw new Error("We couldn't verify your saved account role. Apply the account-role migration, then try signing in again.");
+    if (typeof ensureMyProfile === "function") {
+      try {
+        profile = await ensureMyProfile(adultRole);
+      } catch (ensureError) {
+        console.error("Could not verify or repair the saved adult account role.", ensureError);
+        throw new Error("We couldn't verify your saved account role. Apply the account-role migration, then try signing in again.");
+      }
+    } else {
+      console.error("Could not verify the saved adult account role.", error);
+      throw new Error("We couldn't verify your saved account role. Apply the account-role migration, then try signing in again.");
+    }
   }
-  if (profile.account_role !== "parent" && profile.account_role !== "teacher") {
+  if (profile?.account_role !== "parent" && profile?.account_role !== "teacher") {
+    if (typeof ensureMyProfile === "function") {
+      try {
+        profile = await ensureMyProfile(adultRole);
+      } catch (ensureError) {
+        console.error("Could not repair missing adult account role.", ensureError);
+      }
+    }
+  }
+  if (profile?.account_role !== "parent" && profile?.account_role !== "teacher") {
     throw new Error("BloomPath could not verify your saved account role. Apply the account-role migration, then have an administrator resolve any older account with no saved role.");
   }
   window.location.href = `dashboard.html?role=${profile.account_role}`;
 }
 
-if (registerButton) {
+if (registerButton && adultRole !== "parent") {
   registerButton.addEventListener("click", async () => {
     const credentials = getAdultCredentials();
     showAuthMessage("", "info");
@@ -219,287 +235,215 @@ if (savePasswordButton) {
   });
 }
 
-// ---------- Student Two-Step Classroom Login ----------
+// ---------- Teacher-supervised student entry ----------
 
-let verifiedClassroomCode = "";
 let rosterStudents = [];
 let selectedStudent = null;
-let selectedSecretObject = "";
-
-function showStep(step) {
-  const codeVerified = step !== "classroom";
-  if (classroomStep) classroomStep.dataset.verified = String(codeVerified);
-  if (classroomInput) classroomInput.disabled = codeVerified;
-  if (findClassroomBtn) {
-    findClassroomBtn.hidden = codeVerified;
-    findClassroomBtn.disabled = classroomInput?.value.length !== 10;
-  }
-  if (keypadModeToggle) keypadModeToggle.disabled = codeVerified;
-  if (numberPad) {
-    for (const button of numberPad.querySelectorAll("button")) button.disabled = codeVerified;
-  }
-  if (letterPad) {
-    for (const button of letterPad.querySelectorAll("button")) button.disabled = codeVerified;
-  }
-  if (backspaceButton) backspaceButton.disabled = codeVerified;
-  if (clearCodeButton) clearCodeButton.disabled = codeVerified;
-  if (rosterStep) rosterStep.hidden = step === "classroom";
-  if (secretStep) secretStep.hidden = step !== "secret";
-  if (changeStudentBtn) changeStudentBtn.hidden = step !== "secret";
-}
+let selectedAvatar = '';
 
 function renderRoster(students) {
   if (!rosterList) return;
   if (!Array.isArray(students) || students.length === 0) {
     rosterList.replaceChildren(
-      el("li", {}, el("p", { class: "notice", text: "No learner cards yet. Ask your teacher for help." }))
+      el('li', {}, el('p', { class: 'notice', text: 'No learner cards yet. Ask your teacher for help.' }))
     );
     return;
   }
 
   const items = students.map((student) => {
-    const button = el("button", { class: "profile-card", type: "button" }, [
-      el("span", { class: "profile-pic" }, renderVisual(getAvatarVisualSpec(student.avatar), 72)),
-      el("span", { class: "profile-name", text: student.name }),
-      el("span", { class: "profile-pick-label", text: "Choose me" }),
+    const button = el('button', {
+      class: 'profile-card name-only-card',
+      type: 'button',
+      'aria-pressed': 'false',
+    }, [
+      el('span', { class: 'profile-name', text: student.name }),
+      el('span', { class: 'profile-pick-label', text: 'Tap to start' }),
     ]);
-
-    button.addEventListener("click", () => {
+    button.addEventListener('click', () => {
       selectedStudent = student;
-      selectedSecretObject = "";
-      for (const profileButton of rosterList.querySelectorAll(".profile-card")) {
-        profileButton.setAttribute("aria-current", String(profileButton === button));
+      selectedAvatar = '';
+      for (const card of rosterList.querySelectorAll('.profile-card')) {
+        const selected = card === button;
+        card.setAttribute('aria-pressed', String(selected));
+        card.setAttribute('aria-current', String(selected));
+        card.classList.toggle('is-selected', selected);
       }
-      if (continueStudentButton) continueStudentButton.disabled = true;
-      if (selectedStudentPrompt) {
-        selectedStudentPrompt.textContent = `Hi ${student.name}!`;
-      }
-      showStudentMessage("", "info");
-      showStep("secret");
-      renderSecretObjectGrid();
-      secretHeading?.focus();
+      if (selectedStudentPrompt) selectedStudentPrompt.textContent = `Hi ${student.name}! Pick your character.`;
+      if (changeStudentBtn) changeStudentBtn.hidden = false;
+      if (enterClassroomButton) enterClassroomButton.disabled = true;
+      showStudentMessage('', 'info');
+      if (rosterStep) rosterStep.hidden = true;
+      if (characterStep) characterStep.hidden = false;
+      renderCharacterGrid();
+      characterHeading?.focus();
     });
-
-    return el("li", {}, button);
+    return el('li', {}, button);
   });
-
   rosterList.replaceChildren(...items);
 }
 
-function renderSecretObjectGrid() {
-  if (!secretGrid) return;
-  const wrapped = SECRET_OBJECTS.map((item) => {
-    const btn = el("button", {
-      class: "secret-object-card",
-      type: "button",
-      "aria-pressed": String(selectedSecretObject === item.id),
+function selectCharacterCard(card) {
+  if (!characterGrid || !card) return;
+  const avatarId = card.dataset.avatarId || '';
+  if (!avatarId) return;
+  selectedAvatar = avatarId;
+  for (const choice of characterGrid.querySelectorAll('.character-choice')) {
+    const selected = choice === card;
+    choice.setAttribute('aria-pressed', String(selected));
+    choice.setAttribute('aria-current', String(selected));
+    choice.classList.toggle('is-selected', selected);
+  }
+  if (enterClassroomButton) enterClassroomButton.disabled = false;
+  showStudentMessage('', 'info');
+}
+
+function renderCharacterGrid() {
+  if (!characterGrid) return;
+  const choices = AVATARS.map((avatar) => {
+    const button = el('button', {
+      class: 'profile-card character-choice',
+      type: 'button',
+      'data-avatar-id': avatar.id,
+      'aria-label': avatar.label,
+      'aria-pressed': 'false',
+      'aria-current': 'false',
     }, [
-      el("span", { class: "secret-object-emoji", "aria-hidden": "true", text: item.emoji }),
-      el("span", { class: "secret-object-label", text: item.label }),
-      el("span", { class: "secret-object-selected", text: "Selected" }),
+      el('span', { class: 'profile-pic' }, renderVisual(getAvatarVisualSpec(avatar.id), 72)),
+      el('span', { class: 'profile-name', text: avatar.label }),
     ]);
-    if (selectedSecretObject === item.id) btn.classList.add("is-selected");
-    btn.addEventListener("click", () => {
-      selectedSecretObject = item.id;
-      for (const card of secretGrid.querySelectorAll(".secret-object-card")) {
-        const selected = card === btn;
-        card.setAttribute("aria-pressed", String(selected));
-        card.classList.toggle("is-selected", selected);
-      }
-      if (continueStudentButton) continueStudentButton.disabled = false;
-      showStudentMessage("", "info");
-    });
-    const listenBtn = createListenButton(item.label, "Listen", {
+    const listenButton = createListenButton(avatar.label, 'Listen', {
       compact: true,
-      ariaLabel: `Listen to ${item.label}`,
+      ariaLabel: `Listen to ${avatar.label}`,
     });
-    return el("div", { class: "option-wrap" }, [btn, listenBtn]);
+    return el('div', { class: 'option-wrap' }, [button, listenButton]);
   });
-  secretGrid.replaceChildren(...wrapped);
+  characterGrid.replaceChildren(...choices);
 }
 
-function updateClassroomCode() {
-  if (!classroomInput) return;
-  const normalized = classroomInput.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, "").slice(0, 10);
-  if (classroomInput.value !== normalized) classroomInput.value = normalized;
-  if (findClassroomBtn) findClassroomBtn.disabled = normalized.length !== 10;
-}
-
-for (const keyButton of numberPad?.querySelectorAll("[data-code-key]") || []) {
-  keyButton.addEventListener("click", () => {
-    if (!classroomInput || classroomInput.disabled) return;
-    classroomInput.value += keyButton.dataset.codeKey;
-    updateClassroomCode();
+if (characterGrid) {
+  characterGrid.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const card = target?.closest('.character-choice');
+    if (!card || !characterGrid.contains(card)) return;
+    selectCharacterCard(card);
   });
 }
 
-if (letterPad) {
-  const letterButtons = [..."ABCDEFGHJKLMNPQRSTUVWXYZ"].map((letter) => {
-    const button = el("button", { class: "login-keypad-key", type: "button", "data-code-key": letter, text: letter });
-    button.addEventListener("click", () => {
-      if (!classroomInput || classroomInput.disabled) return;
-      classroomInput.value += letter;
-      updateClassroomCode();
-    });
-    return button;
-  });
-  letterPad.replaceChildren(...letterButtons);
+function showDirectCharacterSelection() {
+  selectedStudent = null;
+  selectedAvatar = '';
+  if (rosterStep) rosterStep.hidden = true;
+  if (changeStudentBtn) changeStudentBtn.hidden = true;
+  if (selectedStudentPrompt) selectedStudentPrompt.textContent = 'Pick your character!';
+  if (enterClassroomButton) enterClassroomButton.disabled = true;
+  if (characterStep) characterStep.hidden = false;
+  renderCharacterGrid();
 }
 
-if (keypadModeToggle && letterPad && numberPad) {
-  keypadModeToggle.addEventListener("click", () => {
-    const showLetters = letterPad.hidden;
-    letterPad.hidden = !showLetters;
-    numberPad.hidden = showLetters;
-    keypadModeToggle.textContent = showLetters ? "123 numbers" : "ABC letters";
-    keypadModeToggle.setAttribute("aria-pressed", String(showLetters));
-    if (keypadCaption) keypadCaption.textContent = showLetters ? "Letter keys" : "Number keys";
-  });
+function showNameFirstStep(students, { hideHelp = false } = {}) {
+  rosterStudents = students.slice().sort((a, b) => a.name.localeCompare(b.name));
+  if (studentEntryHelp) {
+    if (hideHelp) studentEntryHelp.hidden = true;
+    else {
+      studentEntryHelp.hidden = false;
+      studentEntryHelp.textContent = 'Tap your name!';
+    }
+  }
+  renderRoster(rosterStudents);
+  if (rosterStep) rosterStep.hidden = false;
+  if (characterStep) characterStep.hidden = true;
+  rosterHeading?.focus();
 }
 
-if (classroomInput) classroomInput.addEventListener("input", updateClassroomCode);
-if (backspaceButton) {
-  backspaceButton.addEventListener("click", () => {
-    if (!classroomInput || classroomInput.disabled) return;
-    classroomInput.value = classroomInput.value.slice(0, -1);
-    updateClassroomCode();
-  });
-}
-if (clearCodeButton) {
-  clearCodeButton.addEventListener("click", () => {
-    if (!classroomInput || classroomInput.disabled) return;
-    classroomInput.value = "";
-    updateClassroomCode();
-  });
-}
-updateClassroomCode();
-
-if (classroomForm && classroomInput) {
-  classroomForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const rawCode = String(classroomInput.value ?? "").trim().toUpperCase();
-    if (rawCode.length !== 10) {
-      showStudentMessage("Enter all 10 code characters.", "gentle");
-      classroomInput.focus();
+async function prepareStudentEntry() {
+  if (adultRole) return;
+  try {
+    if (!isSupabaseConfigured()) {
+      if (studentEntryHelp) studentEntryHelp.textContent = 'Ask your teacher to set up the classroom on this device.';
       return;
     }
-
-    let supabaseConfigured;
-    try {
-      supabaseConfigured = isSupabaseConfigured();
-    } catch (error) {
-      console.error("Could not validate the Supabase classroom configuration.", error);
-      showStudentMessage(
-        "The classroom sign-in service is not configured correctly. Please ask your teacher for help.",
-        "gentle"
-      );
-      return;
-    }
-
-    if (!supabaseConfigured) {
-      showStudentMessage("Please ask your teacher for help signing in.", "gentle");
-      return;
-    }
-
-    if (findClassroomBtn) findClassroomBtn.disabled = true;
-    showStudentMessage("Finding your classroom...", "info");
-
-    try {
-      const roster = await lookupClassroomRoster(rawCode);
-      verifiedClassroomCode = rawCode;
-      rosterStudents = Array.isArray(roster) ? roster : [];
-      selectedStudent = null;
-      selectedSecretObject = "";
-      renderRoster(rosterStudents);
-      showStep("roster");
-      showStudentMessage(
-        rosterStudents.length > 0
-          ? "Pick your character!"
-          : "No learner cards yet. Ask your teacher for help.",
-        rosterStudents.length > 0 ? "good" : "info"
-      );
-      rosterHeading?.focus();
-    } catch (error) {
-      showStudentMessage(
-        /too many classroom code attempts/i.test(error?.message || "")
-          ? "Too many tries. Wait a little, then try again."
-          : "We couldn't find that classroom. Check the code and try again.",
-        "gentle"
-      );
-      classroomInput.focus();
-    } finally {
-      if (findClassroomBtn) findClassroomBtn.disabled = false;
-    }
-  });
-}
-
-if (continueStudentButton) {
-  continueStudentButton.addEventListener("click", async () => {
-    if (!selectedStudent || !selectedSecretObject || !verifiedClassroomCode) return;
-    const secretButtons = [...secretGrid.querySelectorAll(".secret-object-card")];
-    for (const button of secretButtons) button.disabled = true;
-    continueStudentButton.disabled = true;
-    showStudentMessage("Checking your picture...", "info");
-
-    try {
-      if (isSupabaseConfigured()) {
-        const session = await getSession();
-        if (session) await signOut();
+    const session = await getSession();
+    let teacherSession = false;
+    if (session) {
+      let profile;
+      try {
+        profile = await getMyProfile();
+      } catch {
+        profile = typeof ensureMyProfile === "function" ? await ensureMyProfile(null) : null;
       }
-      clearActiveStudent();
-
-      await loginStudentWithSecret({
-        classroomCode: verifiedClassroomCode,
-        studentId: selectedStudent.id,
-        secretObject: selectedSecretObject,
-      });
-
-      window.location.href = "activities.html";
-    } catch {
-      for (const button of secretButtons) button.disabled = false;
-      continueStudentButton.disabled = false;
-      showStudentMessage("That picture didn't match. Try again or ask your teacher.", "gentle");
+      if (profile?.account_role === 'teacher') {
+        teacherSession = true;
+        const students = await listAccessibleStudents();
+        const ownedActive = students.filter((student) => student.is_active && student.owner_id === session.user.id);
+        if (ownedActive.length) {
+          showNameFirstStep(ownedActive, { hideHelp: true });
+          return;
+        }
+      }
     }
-  });
+
+    if (!teacherSession && typeof listPublicStudentRoster === "function") {
+      const publicRoster = await listPublicStudentRoster();
+      if (Array.isArray(publicRoster) && publicRoster.length > 0) {
+        showNameFirstStep(publicRoster);
+        return;
+      }
+    }
+
+    if (studentEntryHelp) studentEntryHelp.textContent = 'Pick your character!';
+    showDirectCharacterSelection();
+  } catch (error) {
+    console.error("Could not load student character login.", error);
+    if (studentEntryHelp) studentEntryHelp.textContent = "Ask your teacher to check sign-in setup on this device.";
+    showStudentMessage("We couldn't open the class. Please try again.", 'gentle');
+  }
 }
 
-if (changeClassroomBtn) {
-  changeClassroomBtn.addEventListener("click", () => {
-    verifiedClassroomCode = "";
-    rosterStudents = [];
-    selectedStudent = null;
-    selectedSecretObject = "";
-    if (classroomInput) classroomInput.value = "";
-    if (classroomInput) classroomInput.disabled = false;
-    if (keypadModeToggle) keypadModeToggle.disabled = false;
-    if (numberPad) for (const button of numberPad.querySelectorAll("button")) button.disabled = false;
-    if (letterPad) for (const button of letterPad.querySelectorAll("button")) button.disabled = false;
-    if (backspaceButton) backspaceButton.disabled = false;
-    if (clearCodeButton) clearCodeButton.disabled = false;
-    if (letterPad && numberPad && keypadModeToggle) {
-      letterPad.hidden = true;
-      numberPad.hidden = false;
-      keypadModeToggle.textContent = "ABC letters";
-      keypadModeToggle.setAttribute("aria-pressed", "false");
-      if (keypadCaption) keypadCaption.textContent = "Number keys";
+if (enterClassroomButton) {
+  enterClassroomButton.addEventListener('click', async () => {
+    if (!selectedAvatar) return;
+    enterClassroomButton.disabled = true;
+    showStudentMessage('Opening...', 'info');
+    try {
+      if (selectedStudent) {
+        const session = await getSession().catch(() => null);
+        if (session?.user?.id && typeof beginStudentPractice === "function") {
+          const profile = await getMyProfile().catch(() => null);
+          if (profile?.account_role === 'teacher' || profile?.account_role === 'parent') {
+            await beginStudentPractice({ ...selectedStudent, avatar: selectedAvatar });
+          } else {
+            await beginStudentPracticeByStudentAndAvatar(selectedStudent.id, selectedAvatar);
+          }
+        } else if (typeof beginStudentPracticeByStudentAndAvatar === "function") {
+          await beginStudentPracticeByStudentAndAvatar(selectedStudent.id, selectedAvatar);
+        } else {
+          await beginStudentPractice({ ...selectedStudent, avatar: selectedAvatar });
+        }
+      } else {
+        await beginStudentPracticeByCharacter(selectedAvatar);
+      }
+      window.location.href = 'activities.html';
+    } catch (error) {
+      console.error('Could not start the student session.', error);
+      enterClassroomButton.disabled = false;
+      showStudentMessage(
+        error?.message || "We couldn't open your learning space. Please try again.",
+        'gentle'
+      );
     }
-    updateClassroomCode();
-    showStudentMessage("", "info");
-    showStep("classroom");
-    classroomInput?.focus();
   });
 }
 
 if (changeStudentBtn) {
-  changeStudentBtn.addEventListener("click", () => {
+  changeStudentBtn.addEventListener('click', () => {
     selectedStudent = null;
-    selectedSecretObject = "";
-    if (continueStudentButton) continueStudentButton.disabled = true;
-    for (const profileButton of rosterList?.querySelectorAll(".profile-card") || []) {
-      profileButton.setAttribute("aria-current", "false");
-    }
-    showStudentMessage("", "info");
-    showStep("roster");
+    selectedAvatar = '';
+    if (enterClassroomButton) enterClassroomButton.disabled = true;
+    if (characterStep) characterStep.hidden = true;
+    if (rosterStep) rosterStep.hidden = false;
+    showStudentMessage('', 'info');
     rosterHeading?.focus();
   });
 }
+
+prepareStudentEntry();

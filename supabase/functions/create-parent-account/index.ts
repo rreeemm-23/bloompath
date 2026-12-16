@@ -1,10 +1,16 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = (origin: string | null) => {
-  const allowedOrigin = Deno.env.get("APP_ORIGIN");
-  if (!origin || !allowedOrigin || origin !== allowedOrigin) return null;
+  if (!origin) return null;
+  const rawAllowed = Deno.env.get("APP_ORIGIN") || "";
+  const allowedList = rawAllowed
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const isLocalDev = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+  if (!allowedList.includes(origin) && !isLocalDev) return null;
   return {
-    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Max-Age": "86400",
@@ -73,7 +79,10 @@ Deno.serve(async (request: Request) => {
   }
 
   const studentId = typeof body?.studentId === "string" ? body.studentId : "";
-  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const rawEmail = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const email = rawEmail && !rawEmail.includes("@") && /^[a-z0-9._-]+$/.test(rawEmail)
+    ? `${rawEmail}@bloompath.test`
+    : rawEmail;
   const password = typeof body?.password === "string" ? body.password : "";
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(studentId)) {
     return response({ error: "Choose a valid student." }, 400, cors);

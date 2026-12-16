@@ -55,8 +55,8 @@ describe("automatic answer feedback", () => {
   it("plays a gentle cue and varied praise after correct answers", () => {
     const context = mockAudioContext();
     expect(playAnswerFeedback("good")).toBe(true);
-    expect(context.createOscillator).toHaveBeenCalledTimes(3);
-    expect(speak).toHaveBeenCalledWith(expect.any(String));
+    expect(context.createOscillator).toHaveBeenCalledTimes(4);
+    expect(speak).toHaveBeenCalledWith(expect.any(String), { pitch: 1.18 });
 
     vi.advanceTimersByTime(400);
     expect(playAnswerFeedback("good")).toBe(true);
@@ -66,7 +66,9 @@ describe("automatic answer feedback", () => {
   it("gives supportive spoken feedback for incorrect answers", () => {
     mockAudioContext();
     expect(playAnswerFeedback("gentle")).toBe(true);
-    expect(speak).toHaveBeenCalledWith(expect.stringMatching(/oops|okay|carefully|take your time/i));
+    expect(speak).toHaveBeenCalledWith(expect.stringMatching(/oops|nice try|you can do it|take your time/i), {
+      pitch: 1.08,
+    });
   });
 
   it("does not play effects or speech when sound is off or feedback is informational", () => {

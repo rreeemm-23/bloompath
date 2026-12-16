@@ -47,6 +47,24 @@ export function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
+// Celebrates a right answer with a gentle pop animation and floating stars.
+export function triggerRightAnswerCelebration(targetElement) {
+  if (!(targetElement instanceof Element)) return;
+  targetElement.classList.remove("is-right-celebrating");
+  void targetElement.offsetWidth;
+  targetElement.classList.add("is-right-celebrating");
+
+  const burst = el("span", { class: "right-answer-burst", "aria-hidden": "true" }, [
+    el("span", { class: "burst-star burst-1", text: "★" }),
+    el("span", { class: "burst-star burst-2", text: "✨" }),
+    el("span", { class: "burst-star burst-3", text: "★" }),
+  ]);
+  targetElement.append(burst);
+  window.setTimeout?.(() => {
+    burst.remove();
+  }, 1100);
+}
+
 // A calm message box. kind: "good" | "gentle" | "info"
 export function createFeedback() {
   const element = el("p", { class: "feedback", role: "status", "aria-live": "polite" });

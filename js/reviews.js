@@ -93,6 +93,88 @@ export async function createStructuredStudentReview({
   return data;
 }
 
+export async function updateStructuredStudentReview({
+  reviewId,
+  reviewType,
+  content,
+  ratings = {},
+  sections = {},
+}) {
+  if (typeof reviewId !== "string" || !/^[0-9a-f-]{36}$/i.test(reviewId)) {
+    throw new Error("Choose a valid review to update.");
+  }
+
+  const cleanRatings = {};
+  for (const key of ["attention", "memory", "communication", "independence", "task_completion"]) {
+    const val = Number(ratings[key]);
+    if (Number.isInteger(val) && val >= 1 && val <= 5) {
+      cleanRatings[key] = val;
+    }
+  }
+
+  const cleanSections = {};
+  for (const key of [
+    "strengths",
+    "areas_for_improvement",
+    "observed_difficulties",
+    "classroom_observations",
+    "parent_suggestions",
+  ]) {
+    const text = typeof sections[key] === "string" ? sections[key].trim() : "";
+    if (text) cleanSections[key] = text.slice(0, 1500);
+  }
+
+  const summarySource =
+    (typeof content === "string" && content.trim()) ||
+    cleanSections.classroom_observations ||
+    cleanSections.strengths ||
+    "Structured teacher review";
+
+  const { data, error } = await requireSupabase().rpc("update_structured_student_review", {
+    p_review_id: reviewId,
+    p_review_type: requireReviewType(reviewType),
+    p_content: requireReviewText(summarySource, "Teacher review"),
+    p_ratings: cleanRatings,
+    p_sections: cleanSections,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export function subscribeToStudentMessages(studentId, onUpdate) {
+  if (typeof studentId !== "string" || !studentId || typeof onUpdate !== "function") {
+    return () => {};
+  }
+  try {
+    const supabase = requireSupabase();
+    if (typeof supabase?.channel !== "function") return () => {};
+    const channel = supabase
+      .channel(`bloompath-student-messages-${studentId}-${Math.random().toString(36).slice(2, 8)}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "student_messages",
+          filter: `student_id=eq.${studentId}`,
+        },
+        (payload) => {
+          onUpdate(payload?.new || null);
+        }
+      )
+      .subscribe();
+    return () => {
+      if (typeof supabase.removeChannel === "function") {
+        void supabase.removeChannel(channel);
+      } else if (typeof channel?.unsubscribe === "function") {
+        void channel.unsubscribe();
+      }
+    };
+  } catch {
+    return () => {};
+  }
+}
+
 export async function listStudentMessages(studentId) {
   const { data, error } = await requireSupabase()
     .from("student_messages")

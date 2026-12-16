@@ -49,7 +49,7 @@
   </header>
 
   <main id="main">
-    <a class="back-link" id="back-link" href="activities.html">Back to activities</a>
+    <a class="back-link student-nav-btn" id="back-link" href="activities.html">← Back</a>
     <p class="who" id="who"></p>
 
     <article id="activity" aria-labelledby="activity-title">
@@ -64,61 +64,61 @@
 
       <div class="activity-controls" id="activity-controls" aria-label="Activity controls" hidden>
         <p class="activity-timer" aria-label="Time in this activity">
-          Time in this activity: <span id="activity-time">0:00</span>
+          Time: <span id="activity-time">0:00</span>
         </p>
-        <button class="btn secondary" id="activity-pause" type="button">Pause activity</button>
+        <button class="btn secondary" id="activity-pause" type="button">Pause</button>
         <button class="btn secondary" id="activity-sound-toggle" type="button" aria-pressed="true">
-          Sound &amp; voice: On
+          Voice: On
         </button>
       </div>
 
       <section class="activity-paused notice" id="activity-paused" role="status" hidden>
-        <p>Activity paused. Take a break whenever you need.</p>
-        <button class="btn" id="activity-resume" type="button">Resume activity</button>
+        <p>Paused. Take a break!</p>
+        <button class="btn btn-large" id="activity-resume" type="button">Continue ▶</button>
       </section>
 
       <p class="notice" id="load-error" role="alert" hidden></p>
 
       <section class="panel demo-panel" id="activity-demo" aria-labelledby="demo-title" hidden>
-        <h2 id="demo-title">Watch how it works!</h2>
+        <h2 id="demo-title">See how it works!</h2>
         <div class="question-visual" id="demo-visual"></div>
         <p id="demo-text"></p>
         <div class="listen-row" id="demo-listen-slot"></div>
         <div class="stage-actions">
-          <button class="btn" id="demo-start-btn" type="button">Start activity</button>
+          <button class="btn btn-large" id="demo-start-btn" type="button">Start! ▶</button>
         </div>
       </section>
 
       <section class="stage" id="stage" aria-label="Activity">
-        <p>Loading activity…</p>
+        <p>Loading game…</p>
       </section>
 
       <section class="summary" id="summary" aria-labelledby="summary-title" hidden>
         <div class="celebration-dots" aria-hidden="true">
-          <span>★</span><span>●</span><span>★</span><span>●</span><span>★</span>
+          <span>★</span><span>✨</span><span>★</span><span>✨</span><span>★</span>
         </div>
         <div class="summary-top">
           <div id="summary-mascot" aria-hidden="true"></div>
-          <div class="summary-badge" aria-hidden="true">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <div class="summary-badge big-earned-star" aria-hidden="true">
+            <svg width="84" height="84" viewBox="0 0 24 24" fill="#ffd84d" stroke="#b57700" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
               <polygon points="12 2 15 8.5 22 9.3 17 14 18.4 21 12 17.6 5.6 21 7 14 2 9.3 9 8.5 12 2"/>
             </svg>
           </div>
         </div>
-        <h2 id="summary-title" tabindex="-1">Wonderful! You did it!</h2>
+        <h2 id="summary-title" tabindex="-1">Yay! You did it!</h2>
         <p id="summary-text"></p>
         <p id="summary-note"></p>
         <div id="summary-listen-slot"></div>
         <div class="summary-actions">
-          <a class="btn" id="summary-next" href="activities.html" hidden>Next Activity</a>
-          <button class="btn" id="again" type="button">Play again</button>
-          <a class="btn secondary" id="summary-back" href="activities.html">Pick another game</a>
+          <a class="btn btn-large" id="summary-next" href="activities.html" hidden>Next game →</a>
+          <button class="btn btn-large" id="again" type="button">Play again</button>
+          <a class="btn secondary btn-large" id="summary-back" href="activities.html">← All games</a>
         </div>
       </section>
     </article>
 
     <noscript>
-      <p class="notice">BloomPath needs JavaScript to run activities. Please turn JavaScript on in your browser.</p>
+      <p class="notice">Please turn on JavaScript to play.</p>
     </noscript>
   </main>
 
@@ -127,7 +127,6 @@
       <a href="settings.html">Settings</a>
       <a href="login.html?role=student&amp;logout=1">Log out</a>
     </nav>
-    <p>BloomPath is a learning playground made as a college project. It is not a medical or therapy service.</p>
   </footer>
 
   <script>

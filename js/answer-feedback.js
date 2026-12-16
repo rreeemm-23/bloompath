@@ -2,16 +2,16 @@ import { loadSettings } from "./settings.js";
 import { speak } from "./speech.js";
 
 const PRAISE = [
-  "Yeah! You did it!",
-  "Amazing!",
-  "Well done!",
-  "You got it!",
+  "Yay! Awesome job!",
+  "Woohoo! You did it!",
+  "Hooray! Way to go!",
+  "Amazing! You got it!",
 ];
 const ENCOURAGEMENT = [
-  "Oops! Let's try again!",
-  "That's okay!",
-  "Let's look carefully!",
-  "Take your time. You can try again!",
+  "Oops! Try again!",
+  "Nice try! Pick another.",
+  "You can do it!",
+  "Take your time!",
 ];
 
 let lastPhraseIndex = { good: -1, gentle: -1 };
@@ -46,7 +46,12 @@ function playCue(kind) {
   }
 
   const notes = kind === "good"
-    ? [{ frequency: 523.25, offset: 0 }, { frequency: 659.25, offset: 0.12 }, { frequency: 783.99, offset: 0.24 }]
+    ? [
+        { frequency: 523.25, offset: 0 },
+        { frequency: 659.25, offset: 0.1 },
+        { frequency: 783.99, offset: 0.2 },
+        { frequency: 1046.5, offset: 0.3 },
+      ]
     : [{ frequency: 392, offset: 0 }, { frequency: 349.23, offset: 0.13 }];
   const now = audioContext.currentTime;
 
@@ -80,7 +85,7 @@ export function playAnswerFeedback(kind) {
   lastFeedbackAt = now;
 
   playCue(kind);
-  speak(choosePhrase(kind));
+  speak(choosePhrase(kind), { pitch: kind === "good" ? 1.18 : 1.08 });
   return true;
 }
 

@@ -83,6 +83,7 @@
   border: 3px solid #fff;
   border-radius: 50%;
   box-shadow: 0 4px 0 rgba(79, 103, 134, 0.18);
+  pointer-events: none;
 }
 .login-role-art svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .role-art-student { color: #df8c37; }
@@ -400,11 +401,15 @@ html[data-login-role="teacher"] .role-art-teacher { display: block; color: #5972
   font-size: 1.05em;
   font-weight: 900;
 }
-.login-change-button { min-height: 2.7rem; padding: 0.35rem 0.8rem; font-size: 0.85em; }
+.login-change-button { min-height: 3.35rem; padding: 0.55rem 1.2rem; font-size: 1.02em; font-weight: 800; }
 .profile-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: 0.7rem;
   margin-top: 0.75rem;
+}
+.profile-grid.name-only-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.85rem;
 }
 .profile-card {
   min-height: 9.2rem;
@@ -413,10 +418,29 @@ html[data-login-role="teacher"] .role-art-teacher { display: block; color: #5972
   border-color: #95c7ea;
   border-radius: 1.3rem;
 }
-.profile-card[aria-current="true"] {
+.profile-card.name-only-card {
+  min-height: 5.5rem;
+  padding: 1rem 0.9rem;
+  background: linear-gradient(145deg, #fff7d9, #e7f6ff);
+  border-color: #6bb2dc;
+  border-bottom-width: 6px;
+}
+.profile-card.name-only-card .profile-name {
+  font-size: 1.35em;
+  font-weight: 900;
+}
+.profile-card > *,
+.profile-card svg {
+  pointer-events: none;
+}
+.profile-card[aria-current="true"],
+.profile-card[aria-pressed="true"],
+.profile-card.is-selected {
   background: linear-gradient(145deg, #fff4bd, #ffe0d1);
   border-color: #ef8a55;
-  box-shadow: 0 0 0 3px rgba(255, 163, 86, 0.22);
+  border-width: 4px;
+  box-shadow: 0 0 0 3px rgba(255, 163, 86, 0.28);
+  transform: translateY(-2px);
 }
 .profile-pic { width: 4.2rem; height: 4.2rem; }
 .profile-pick-label { color: #56718c; font-size: 0.8em; }

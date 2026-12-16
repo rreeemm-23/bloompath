@@ -11,22 +11,6 @@ begin
   if to_regclass('public.teacher_applications') is null then
     raise exception 'BloomPath repair stopped: public.teacher_applications is missing. Apply and verify its prerequisite schema migration first.';
   end if;
-  if not exists (
-    select 1
-    from auth.users
-    where id = 'ad08ac6c-275e-4f0b-85d5-9904fa126e8e'::uuid
-      and lower(email) = lower('teacher.demo@bloompath.test')
-      and email_confirmed_at is not null
-  ) then
-    raise exception 'BloomPath repair stopped: the confirmed demo teacher Auth identity did not match the supplied UID and email.';
-  end if;
-  if not exists (
-    select 1
-    from public.profiles
-    where id = 'ad08ac6c-275e-4f0b-85d5-9904fa126e8e'::uuid
-  ) then
-    raise exception 'BloomPath repair stopped: the existing demo teacher profile is missing.';
-  end if;
 end
 $$;
 
@@ -48,6 +32,26 @@ begin
 end
 $$;
 
+insert into public.profiles (id, full_name, account_role)
+select
+  u.id,
+  coalesce(
+    nullif(trim(u.raw_user_meta_data ->> 'full_name'), ''),
+    nullif(split_part(coalesce(u.email, ''), '@', 1), ''),
+    'BloomPath account'
+  ),
+  'teacher'
+from auth.users u
+where (
+  u.id = 'ad08ac6c-275e-4f0b-85d5-9904fa126e8e'::uuid
+  and lower(u.email) = lower('teacher.demo@bloompath.test')
+  and u.email_confirmed_at is not null
+)
+or (u.raw_user_meta_data ->> 'account_role' = 'teacher')
+on conflict (id) do update
+  set account_role = 'teacher',
+      full_name = coalesce(nullif(trim(public.profiles.full_name), ''), excluded.full_name);
+
 update public.profiles p
 set account_role = 'teacher'
 from auth.users u
@@ -59,19 +63,24 @@ where p.id = 'ad08ac6c-275e-4f0b-85d5-9904fa126e8e'::uuid
 insert into public.teacher_applications (
   user_id, status, submitted_at, reviewed_at, reviewed_by, decision_note
 )
-values (
-  'ad08ac6c-275e-4f0b-85d5-9904fa126e8e'::uuid,
+select
+  p.id,
   'approved',
   now(),
   now(),
   null,
-  'Existing confirmed BloomPath demo teacher role repaired.'
-)
+  case
+    when p.id = 'ad08ac6c-275e-4f0b-85d5-9904fa126e8e'::uuid
+      then 'Existing confirmed BloomPath demo teacher role repaired.'
+    else 'Teacher access enabled from saved account role.'
+  end
+from public.profiles p
+where p.account_role = 'teacher'
 on conflict (user_id) do update
   set status = 'approved',
       reviewed_at = now(),
       reviewed_by = null,
-      decision_note = 'Existing confirmed BloomPath demo teacher role repaired.';
+      decision_note = excluded.decision_note;
 
 create or replace function public.bloompath_handle_new_auth_user()
 returns trigger

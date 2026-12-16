@@ -1,11 +1,11 @@
-import { el, renderVisual, shuffle, pick, createFeedback, renderProgressPath } from "../ui.js";
+import { el, renderVisual, shuffle, pick, createFeedback, renderProgressPath, triggerRightAnswerCelebration } from "../ui.js";
 import { createListenButton } from "../speech.js";
 import { playAnswerFeedback } from "../answer-feedback.js";
 
 const PRAISE = [
-  "Wonderful! You did it!",
-  "You're doing a great job!",
-  "Let's keep going! That's right!",
+  "Yay! You did it!",
+  "Awesome! Next one!",
+  "Woohoo! That's right!",
 ];
 
 export function start(activity, ctx) {
@@ -116,6 +116,8 @@ export function start(activity, ctx) {
       ctx.setMascotMood?.("cheering");
       updateFeedback(pick(PRAISE), "good");
       draw(true);
+      const lastDone = ctx.stage.querySelector(".order-done li:last-child");
+      if (lastDone) triggerRightAnswerCelebration(lastDone);
 
       if (remaining.length === 0) {
         ctx.finish({

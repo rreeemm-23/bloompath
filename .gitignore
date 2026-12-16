@@ -12,6 +12,7 @@ build/
 .env
 .env.*
 !/.env.example
+!/.env.staging.example
 *.log
 
 supabase/.temp/

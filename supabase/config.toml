@@ -1,6 +1,9 @@
 [functions.delete-account]
 verify_jwt = true
 
+[functions.bloom-buddy]
+verify_jwt = false
+
 [functions.create-parent-account]
 verify_jwt = true
 

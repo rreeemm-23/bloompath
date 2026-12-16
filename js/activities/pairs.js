@@ -1,4 +1,4 @@
-import { el, renderVisual, shuffle, createFeedback, renderProgressPath } from "../ui.js";
+import { el, renderVisual, shuffle, createFeedback, renderProgressPath, triggerRightAnswerCelebration } from "../ui.js";
 import { createListenButton } from "../speech.js";
 import { playAnswerFeedback } from "../answer-feedback.js";
 
@@ -129,6 +129,8 @@ export function start(activity, ctx) {
       card.matched = true;
       paint(first);
       paint(card);
+      triggerRightAnswerCelebration(first.button);
+      triggerRightAnswerCelebration(card.button);
       first = null;
       matchedPairs += 1;
       matchedResponses.push({ matched: card.pair.label });

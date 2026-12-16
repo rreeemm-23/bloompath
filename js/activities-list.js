@@ -51,8 +51,7 @@ async function loadData() {
 }
 
 function showLoadError(
-  message =
-    "Sorry, we could not load the activities. Please reload or open BloomPath via Vite."
+  message = "Could not load games. Please reload."
 ) {
   content.replaceChildren(el("p", { class: "notice", text: message }));
 }
@@ -76,19 +75,11 @@ function renderStarMeter(earned, total, label, difficulty) {
     meterParts.push(
       el("p", {
         class: "difficulty-pill",
-        text: `Teacher level: ${DIFFICULTY_LABELS[difficulty] || "Medium"}`,
+        text: `Level: ${DIFFICULTY_LABELS[difficulty] || "Medium"}`,
       })
     );
   }
   return el("div", { class: "star-meter" }, meterParts);
-}
-
-function findBlockingActivity(allActivities, targetActivity, completedIds) {
-  return allActivities.find(
-    (other) =>
-      (other.sequenceOrder || 0) < (targetActivity.sequenceOrder || 0) &&
-      !completedIds.has(other.id)
-  ) || null;
 }
 
 function showCategories(data, stats, student, notFound) {
@@ -96,8 +87,8 @@ function showCategories(data, stats, student, notFound) {
     mascotSlot.replaceChildren(
       createMascotBanner({
         mood: "happy",
-        message: `Hello, ${student.name}! Pick an adventure along your learning path!`,
-        speakText: `Hello ${student.name}! Pick an adventure along your learning path!`,
+        message: `Hi, ${student.name}! Pick a game!`,
+        speakText: `Hi ${student.name}! Pick a game!`,
         clipKey: "greeting.categories",
       })
     );
@@ -105,14 +96,14 @@ function showCategories(data, stats, student, notFound) {
 
   const parts = [];
   if (notFound) {
-    parts.push(el("p", { class: "notice", text: "We could not find that adventure. Here are all of them!" }));
+    parts.push(el("p", { class: "notice", text: "Pick a game below!" }));
   }
 
   parts.push(
     renderStarMeter(
       stats.stars,
       data.activities.length,
-      `Your Star Path: ${stats.stars} of ${data.activities.length} permanent stars earned`,
+      `${stats.stars} of ${data.activities.length} big stars`,
       student.difficulty
     )
   );
@@ -122,7 +113,6 @@ function showCategories(data, stats, student, notFound) {
     if (!category || !category.id) continue;
     const catItems = data.activities.filter((a) => a && a.category === category.id);
     const catDone = catItems.filter((a) => stats.completedIds.has(a.id)).length;
-    const catUnlocked = catItems.filter((a) => !findBlockingActivity(data.activities, a, stats.completedIds)).length;
 
     const tile = el(
       "a",
@@ -131,7 +121,7 @@ function showCategories(data, stats, student, notFound) {
         el("span", { class: "icon", "aria-hidden": "true" }, renderVisual({ type: "scene", category: category.id }, 64)),
         el("span", { class: "label", text: category.title }),
         el("span", { class: "hint", text: category.description }),
-        el("span", { class: "tile-stars", text: `★ ${catDone} of ${catItems.length} stars • ${catUnlocked} unlocked` }),
+        el("span", { class: "tile-stars", text: `★ ${catDone} / ${catItems.length} stars` }),
       ]
     );
     list.append(el("li", {}, tile));
@@ -143,16 +133,16 @@ function showCategories(data, stats, student, notFound) {
 function showActivities(data, category, stats, student) {
   document.title = `${category.title} | BloomPath`;
   pageTitle.textContent = category.title;
-  pageIntro.textContent = `${category.description}. Complete activities in order to unlock the next step!`;
-  backLink.textContent = "All adventures";
+  pageIntro.textContent = "Tap any game to play!";
+  backLink.textContent = "← Back to games";
   backLink.href = "activities.html";
 
   if (mascotSlot) {
     mascotSlot.replaceChildren(
       createMascotBanner({
         mood: "curious",
-        message: `Let's learn together, ${student.name}! Tap an unlocked ${category.title.toLowerCase()} game.`,
-        speakText: `Let's learn together! Tap an unlocked ${category.title} game.`,
+        message: `Let's play, ${student.name}! Tap any game.`,
+        speakText: `Let's play! Tap any game.`,
         clipKey: `greeting.${category.id}`,
       })
     );
@@ -160,7 +150,7 @@ function showActivities(data, category, stats, student) {
 
   const items = data.activities.filter((activity) => activity && activity.category === category.id);
   if (items.length === 0) {
-    content.replaceChildren(el("p", { class: "notice", text: "There are no games in this group yet." }));
+    content.replaceChildren(el("p", { class: "notice", text: "No games here yet." }));
     return;
   }
 
@@ -169,7 +159,7 @@ function showActivities(data, category, stats, student) {
     renderStarMeter(
       earnedInCat,
       items.length,
-      `${earnedInCat} of ${items.length} permanent stars earned in ${category.title}`,
+      `${earnedInCat} of ${items.length} stars`,
       student.difficulty
     ),
   ];
@@ -178,7 +168,6 @@ function showActivities(data, category, stats, student) {
   for (const activity of items) {
     const typeLabel = TYPE_LABELS[activity.type] || "Game";
     const completed = stats.completedIds.has(activity.id);
-    const blocker = findBlockingActivity(data.activities, activity, stats.completedIds);
 
     const cardParts = [
       el(
@@ -186,41 +175,22 @@ function showActivities(data, category, stats, student) {
         { class: "activity-illustration", "aria-hidden": "true" },
         renderVisual(activity.visual || { type: "shape", shape: "star", color: "yellow" }, 76)
       ),
-      el("span", { class: "activity-type-pill", text: `Step ${activity.sequenceOrder} • ${typeLabel}` }),
+      el("span", { class: "activity-type-pill", text: typeLabel }),
       el("span", { class: "activity-title", text: activity.title }),
       el("span", { class: "activity-summary", text: activity.summary }),
+      completed
+        ? el("span", { class: "activity-status earned", text: "★ Star earned!" })
+        : el("span", { class: "activity-status", text: "Play ▶" }),
     ];
 
-    if (completed) {
-      cardParts.push(el("span", { class: "activity-status earned", text: "★ Star earned! (Play again)" }));
-    } else if (blocker) {
-      cardParts.push(
-        el("span", {
-          class: "activity-status locked-status",
-          text: `🔒 Finish Step ${blocker.sequenceOrder} (${blocker.title}) first`,
-        })
-      );
-    } else {
-      cardParts.push(el("span", { class: "activity-status", text: "Ready to play" }));
-    }
-
-    const card = blocker
-      ? el(
-          "div",
-          {
-            class: `activity-card ${category.id} is-locked`,
-            "aria-disabled": "true",
-          },
-          cardParts
-        )
-      : el(
-          "a",
-          {
-            class: `activity-card ${category.id}`,
-            href: `activity.html?id=${encodeURIComponent(activity.id)}`,
-          },
-          cardParts
-        );
+    const card = el(
+      "a",
+      {
+        class: `activity-card ${category.id}`,
+        href: `activity.html?id=${encodeURIComponent(activity.id)}`,
+      },
+      cardParts
+    );
 
     list.append(el("li", {}, card));
   }
@@ -264,7 +234,7 @@ async function main() {
     stats = await getActiveProgressStats(cloudStudent.id);
   } catch (error) {
     console.error("Could not load active learner progress.", error);
-    showLoadError("We could not load your saved progress. Please log in again with your secret picture.");
+    showLoadError("We could not load your saved progress. Please ask your teacher to sign in again.");
     return;
   }
 

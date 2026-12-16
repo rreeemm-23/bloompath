@@ -1,12 +1,12 @@
-import { el, renderVisual, shuffle, pick, createFeedback, renderProgressPath } from "../ui.js";
+import { el, renderVisual, shuffle, pick, createFeedback, renderProgressPath, triggerRightAnswerCelebration } from "../ui.js";
 import { createListenButton } from "../speech.js";
 import { playAnswerFeedback } from "../answer-feedback.js";
 
 const PRAISE = [
-  "Wonderful! You did it!",
-  "You're doing a great job!",
-  "Yay! That's right!",
-  "Hooray! Well done!",
+  "Yay! You did it!",
+  "Awesome job!",
+  "Hooray! That's right!",
+  "Woohoo! Well done!",
 ];
 
 // activity: { questions: [...] }
@@ -131,6 +131,7 @@ export function start(activity, ctx) {
 
         button.classList.add("correct");
         button.append(el("span", { class: "option-mark", text: "★ Yes!" }));
+        triggerRightAnswerCelebration(button);
         for (const other of buttons) {
           if (other !== button) other.setAttribute("aria-disabled", "true");
         }

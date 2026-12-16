@@ -185,8 +185,9 @@ function speakWithSynthesis(text, overrideSettings) {
   const voice = pickPreferredVoice(settings.voice);
   utterance.lang = voice?.lang || "en-US";
   utterance.rate = SPEED_RATES[settings.speed] ?? SPEED_RATES.gentle;
-  utterance.pitch = 1.06;  // warm, gentle pitch
-  utterance.volume = 0.92; // comfortable, never harsh or loud
+  const requestedPitch = Number(overrideSettings?.pitch);
+  utterance.pitch = Number.isFinite(requestedPitch) ? requestedPitch : 1.12;  // warm, cheerful pitch
+  utterance.volume = 0.94;
   if (voice) utterance.voice = voice;
 
   const synth = window.speechSynthesis;
@@ -242,7 +243,11 @@ export function speak(text, options = {}) {
     }
   }
 
-  return speakWithSynthesis(text, settings);
+  const mergedSettings = {
+    ...settings,
+    ...(typeof options.pitch === "number" ? { pitch: options.pitch } : {}),
+  };
+  return speakWithSynthesis(text, mergedSettings);
 }
 
 // Builds a "Listen" or "Replay" button, or returns null when speech is unavailable/off.

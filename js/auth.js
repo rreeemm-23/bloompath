@@ -38,12 +38,21 @@ export async function registerAdult({ email, password, fullName }) {
   return data;
 }
 
+export function normalizeAdultLoginIdentifier(identifier) {
+  if (typeof identifier !== "string") return "";
+  const trimmed = identifier.trim().toLowerCase();
+  if (!trimmed) return "";
+  if (trimmed.includes("@")) return trimmed;
+  const cleanUser = trimmed.replace(/\s+/g, "");
+  return `${cleanUser}@bloompath.test`;
+}
+
 export async function signIn(email, password) {
   if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
-    throw new Error("Please enter your email address and password.");
+    throw new Error("Please enter your username/email and password.");
   }
   const { data, error } = await requireSupabase().auth.signInWithPassword({
-    email: email.trim(),
+    email: normalizeAdultLoginIdentifier(email),
     password,
   });
   if (error) throw error;
@@ -72,6 +81,15 @@ export async function getMyProfile() {
     .select("id, full_name, account_role, created_at")
     .eq("id", session.user.id)
     .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function ensureMyProfile(preferredRole = null) {
+  const role = preferredRole === "teacher" || preferredRole === "parent" ? preferredRole : null;
+  const { data, error } = await requireSupabase().rpc("ensure_my_profile", {
+    p_preferred_role: role,
+  });
   if (error) throw error;
   return data;
 }

@@ -603,14 +603,13 @@ describe("teacher ownership and atomic classroom creation contract", () => {
     expect(sql).toMatch(/revoke all on function public\.create_student\(text, text\) from public, anon, authenticated/i);
   });
 
-  it("removes invitation-code screens from the current frontend without deleting database records", async () => {
+  it("removes invitation-code and ownership-transfer clutter from the dashboard without deleting database records", async () => {
     const dashboard = await readFile("pages/dashboard.html", "utf8");
     const dashboardLogic = await readFile("js/dashboard-page.js", "utf8");
     const transfers = await readFile("js/ownership-transfers.js", "utf8");
 
-    expect(dashboard).not.toMatch(/invitation-code|redeem-form|redeem-panel/i);
-    expect(dashboardLogic).not.toMatch(/create_invitation|redeem_invitation|revoke_invitation/i);
-    expect(dashboardLogic).toMatch(/requestOwnershipTransfer/);
+    expect(dashboard).not.toMatch(/invitation-code|redeem-form|redeem-panel|ownership-recovery-form/i);
+    expect(dashboardLogic).not.toMatch(/create_invitation|redeem_invitation|revoke_invitation|Transfer ownership/i);
     expect(transfers).toMatch(/request_ownership_transfer/);
   });
 });

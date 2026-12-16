@@ -5,10 +5,8 @@ import {
   getActiveStudentPracticeProfile,
   onStudentLogout,
 } from "./students.js";
-import { mountBloomBuddy } from "./bloom-buddy.js";
 import { renderBloom } from "./mascot.js";
 
-mountBloomBuddy();
 onStudentLogout(() => {
   clearActiveStudent({ announce: false });
   window.location.reload();
